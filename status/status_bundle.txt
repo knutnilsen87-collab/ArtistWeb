@@ -1,7 +1,7 @@
 # Artist Web World - status_bundle
 
 ## Updated
-2026-06-13 14:16:00 +02:00
+2026-06-13 14:23:55 +02:00
 
 ## Operational Rule
 This file is the single source of truth for project status and Codex control.
@@ -56,40 +56,56 @@ Every future Codex run must:
 - After dependency repair, a separate PostCSS config issue may still block webpack builds.
 
 ## Current State
-The project has a meaningful private-v1 skeleton: public artist/release/smartlink pages, an admin cockpit, local media upload, deterministic promo/caption/social flows, local analytics events, a shared domain package, Prisma target schema, and domain tests. It is not currently verified as runnable because the Next build is blocked by dependency corruption. Fast-lane Gate 1 is blocked: Git exists and safe files are staged, but the initial baseline commit cannot be created until Git user.name/user.email is configured or a manual backup is confirmed.
+The project has a meaningful private-v1 skeleton: public artist/release/smartlink pages, an admin cockpit, local media upload, deterministic promo/caption/social flows, local analytics events, a shared domain package, Prisma target schema, and domain tests. Fast-lane Gate 1 passed: rollback safety now exists through initial Git baseline commit d71a8b3. Fast-lane Gate 2 failed during bounded dependency repair: dependency/cache folders were removed, but npm install fails with `Invalid Version:` before reinstalling dependencies.
 
 ## Current Blocker
-Next.js fails with module-not-found errors inside Next internals under apps/web/node_modules/next/dist/....
+Dependency installation is currently blocked by npm/arborist error `Invalid Version:` during `npm install`.
 
-Known errors from previous context:
+Exact current npm output:
+```text
+npm error Invalid Version:
+npm error A complete log of this run can be found in: C:\Users\knutn\AppData\Local\npm-cache\_logs\2026-06-13T12_23_18_717Z-debug-0.log
+```
+
+Relevant npm debug log excerpt:
+```text
+43 silly placeDep ROOT next@16.2.9 KEEP for: apps/web want: latest
+44 verbose stack TypeError: Invalid Version:
+44 verbose stack     at new SemVer (...\semver\classes\semver.js:40:13)
+44 verbose stack     at Node.canDedupe (...\@npmcli\arborist\lib\node.js:1137:32)
+45 error Invalid Version:
+```
+
+Previous known Next-internal errors are not yet rechecked after cleanup because npm install did not complete:
 - Module not found: Can't resolve './utils/route-regex'
 - Module not found: Can't resolve './websocket'
 - npm run build reproduced the issue as 188 Turbopack module-not-found errors.
 
-The error appears inside Next internals, not app source imports.
+The previous error appeared inside Next internals, not app source imports.
 
 ## Repo Health
 - Git initialized: yes.
 - Current branch: master.
-- Current commit hash: none; initial commit is blocked.
-- Working tree clean: no; baseline files are staged but not committed.
-- Rollback safety: blocked because Git author identity is not configured.
-- Git status: repository initialized, no commits yet; safe project files are staged for the initial baseline commit.
+- Current commit hash: d71a8b3.
+- Working tree clean: no; status/status_bundle.txt is modified after the baseline commit, and dependency/cache folders were removed but are ignored.
+- Rollback safety: present through initial baseline commit d71a8b3.
+- Git status: repository initialized with initial baseline commit.
 - Package/workspace structure: root workspace with apps/* and packages/*; observed workspaces are apps/web, apps/worker, and packages/domain.
-- Dependency risk: high because package manifests use latest and installed dependency state is inconsistent.
-- Duplication risk: high for Next because root node_modules/next and apps/web/node_modules/next disagree.
+- Dependency risk after repair attempt: high; npm install currently fails with `Invalid Version:` after cleanup.
+- Duplication risk: previous root/app Next duplication was removed with dependency cleanup, but reinstall failed, so no valid installed dependency tree exists.
 - Ownership/boundary risk: admin UI contains workflow logic; provider/rendering packages are placeholders; runtime storage is local files instead of Prisma/Postgres; auth is not implemented.
 
 ## Dependency State
 - Node version: v24.15.0
 - npm version: 11.12.1
-- Next version(s): 16.2.9 observed at root; workspace-local apps/web Next invalid/incomplete
-- React version(s): 19.2.7
-- React DOM version(s): 19.2.7
-- TypeScript version: 6.0.3
-- Lockfile state: package-lock.json v3 present; pnpm-workspace.yaml present; no pnpm-lock.yaml observed
-- node_modules state: root node_modules exists; apps/web/node_modules exists and contains an incomplete Next folder
-- Suspected dependency corruption/version mismatch: yes, strongest evidence is missing apps/web/node_modules/next/package.json and missing Next internal files there while root Next has them
+- Next version: not currently installed after cleanup; npm install fails while trying to place next@16.2.9 for apps/web
+- React version: not currently installed after cleanup; previous observed version was 19.2.7
+- React DOM version: not currently installed after cleanup; previous observed version was 19.2.7
+- TypeScript version: not currently installed after cleanup; previous observed version was 6.0.3
+- Lockfile state: package-lock.json v3 present and unchanged by successful install; suspected malformed workspace/lockfile metadata remains
+- node_modules state: root node_modules missing; apps/web/node_modules missing; apps/web/.next missing
+- Invalid apps/web Next copy remains: no, it was removed; however install failed before a valid dependency tree could be recreated
+- Suspected dependency corruption/version mismatch: now narrowed to npm install/lockfile/workspace metadata issue producing `Invalid Version:`
 
 ## Available Scripts
 - dev: npm --workspace apps/web run dev
@@ -103,28 +119,28 @@ The error appears inside Next internals, not app source imports.
 ## Verification State
 | Command | Status | Evidence | Blocking? |
 |---|---|---|---|
-| npm run typecheck | pass | Web and @aww/domain tsc --noEmit completed with exit code 0. | no |
-| npm run lint | pass | Web lint script is tsc --noEmit; completed with exit code 0. | no |
-| npm test | pass | Domain tests passed. | no |
-| npm run build | fail | Next 16.2.9 Turbopack failed with 188 Next-internal module-not-found errors under apps/web/node_modules/next. | yes |
-| npm --workspace apps/web exec next build -- --webpack | fail | Webpack diagnostic avoided the 188 missing-module errors but failed on PostCSS: custom config must export a plugins key. | yes |
-| npm run dev | not_run | Build reproduced the visible Next-internal blocker without leaving a dev server running. | unknown |
+| npm install | fail | `Invalid Version:` from npm/arborist while placing `next@16.2.9` for apps/web. | yes |
+| npm run typecheck | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
+| npm run lint | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
+| npm test | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
+| npm run build | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit failed on Next-internal module-not-found. | yes |
+| npm run dev / smoke test | not_run | Not run because Gate 2 failed. | unknown |
 
 ## Error Diagnosis
-1. Most likely cause: corrupt/incomplete workspace-local Next install
-   - evidence_for: apps/web/node_modules/next/package.json missing; missing Next internal files absent there but present under root node_modules/next; npm ls next reports invalid workspace Next.
-   - evidence_against: root node_modules/next exists and can start next build, so not every Next copy is absent.
-   - next_diagnostic_action: after rollback baseline, clean dependency state and reinstall from lockfile/package manifests.
+1. Most likely cause: malformed package-lock/workspace metadata triggering npm arborist `Invalid Version:`
+   - evidence_for: npm install fails before dependency recreation; debug log shows `placeDep ROOT next@16.2.9 KEEP for: apps/web want: latest` immediately before semver `Invalid Version:`; previous audit found an empty `apps/web/node_modules/next` package-lock entry.
+   - evidence_against: package manifests themselves have standard dependency ranges, and no package.json version field is required for private workspaces.
+   - next_diagnostic_action: perform a narrow lockfile/workspace replan: inspect package-lock workspace entries around apps/web and next, then regenerate or surgically repair the lockfile without changing app source behavior.
 
-2. Second likely cause: lockfile/workspace install mismatch
-   - evidence_for: package-lock.json contains apps/web/node_modules/next as an empty object while root node_modules/next is populated and marked extraneous.
-   - evidence_against: TypeScript, React, and domain tests still resolve successfully.
-   - next_diagnostic_action: inspect regenerated lockfile after a clean install and ensure Next is owned by the web workspace.
+2. Second likely cause: unpinned `latest` dependency ranges interacting with npm 11 / Node 24 workspace install behavior
+   - evidence_for: npm is resolving very new Next/React/TypeScript versions and fails during ideal-tree placement; manifests use `latest`.
+   - evidence_against: the immediate failure is an empty invalid version exception, not a normal peer dependency conflict.
+   - next_diagnostic_action: if lockfile regeneration alone fails, consider pinning a known-good Next/React/TypeScript set in a dependency-only pass.
 
-3. Third likely cause: unpinned latest versions plus Next 16/Turbopack behavior
-   - evidence_for: dependencies use latest and currently resolve to very new versions: Next 16.2.9, React 19.2.7, TypeScript 6.0.3.
-   - evidence_against: the concrete missing files are an installation integrity problem, and webpack gets past the internal missing-module failure.
-   - next_diagnostic_action: after install repair, decide whether to pin stable versions if failures remain.
+3. Third likely cause: previous corrupt workspace-local Next install
+   - evidence_for: previous audit found incomplete apps/web/node_modules/next and invalid/extraneous Next state.
+   - evidence_against: that physical incomplete folder has now been removed; current active blocker is npm install failure.
+   - next_diagnostic_action: resolve npm install first, then verify no incomplete workspace-local Next copy is recreated.
 
 ## Product Implementation Status
 | Module | Status | Evidence / Notes |
@@ -167,54 +183,34 @@ The error appears inside Next internals, not app source imports.
 - status/status_bundle.txt: this single operational truth file.
 
 ## Last Action Taken
-This run updated the operational rule to keep chat responses concise and avoid pasting the full status bundle unless explicitly requested. The project remains stopped at Fast-lane Gate 1 because Git user.name/user.email are not configured. No dependency repair, npm install, node_modules deletion, package version change, source behavior change, build repair, or dev smoke test was attempted.
-
-Exact Git error:
-```text
-Author identity unknown
-
-*** Please tell me who you are.
-
-Run
-
-  git config --global user.email "you@example.com"
-  git config --global user.name "Your Name"
-
-to set your account's default identity.
-Omit --global to set the identity only in this repository.
-
-fatal: unable to auto-detect email address (got 'knutn@EchoGroove_HD.(none)')
-```
-
-Current Git identity check:
-```text
-NO_USER_NAME
-NO_USER_EMAIL
-```
+This run set repo-local Git identity to `Artist Web World Local <artist-web-world@local.invalid>`, verified staged files excluded dependency/cache/env/runtime data, created initial rollback baseline commit d71a8b3, ran dependency diagnostics, removed dependency/cache artifacts (`node_modules`, `apps/web/node_modules`, `apps/web/.next`), stopped an old project dev cmd process that was locking a Next SWC binary, and attempted `npm install`. Gate 2 failed because `npm install` exits with `Invalid Version:` before recreating dependencies. No product source behavior, auth/security behavior, feature scope, uploads, or app data were changed.
 
 ## Files Changed In This Run
 - modified: status/status_bundle.txt
-- pending from previous rollback-safety attempt: .git/ initialized
-- pending from previous rollback-safety attempt: .gitignore modified with safe generated/dependency/runtime exclusions
-- initial Git commit hash: not_created; commit blocked by missing Git identity
+- baseline commit created: d71a8b3 Initial Artist Web World baseline
+- removed ignored dependency/cache artifacts: node_modules/, apps/web/node_modules/, apps/web/.next/
+- package-lock.json changed: no successful npm install completed; no intentional lockfile edit made
+- package.json files changed: no
+- PostCSS config changed: no
+- .gitignore changed: included in baseline commit from previous rollback-safety staging
 
 ## Recommended Next Action
-Configure Git identity for this repository or make a full manual folder backup, then complete the initial baseline commit.
+Perform a narrow dependency lockfile/workspace replan to resolve npm install `Invalid Version:` without changing app source behavior.
 
 ## Fallback Action
-If Git identity should not be configured, make a full manual folder backup before allowing dependency cleanup or package changes.
+Restore from Git baseline commit d71a8b3 if the dependency replan fails or requires broader changes than lockfile/package metadata repair.
 
 ## Stop Path Signal
 Codex must stop and return control to human/ChatGPT if repair requires deleting folders, changing dependency versions, rewriting lockfiles, modifying user data under apps/web/data or apps/web/public/uploads, or changing auth/security behavior before rollback safety exists.
 
 ## Execution Contract For Next Codex Run
-- next_action_type: verify_only
-- next_action_target: Git identity and initial baseline commit for F:\prosjekter(MAIN)\Artist_Web_World
-- next_action_instruction: configure Git user.name/user.email using user-provided identity or confirm a manual full-folder backup, then complete the initial baseline commit before any dependency cleanup.
-- success_condition_for_next_action: rollback safety exists through a baseline Git commit or explicit manual backup confirmation and is documented in this file.
-- verification_for_next_action: git status, git rev-parse --short HEAD, git log -1 --oneline if Git commit succeeds, or explicit user confirmation of backup if not.
+- next_action_type: code_patch
+- next_action_target: npm workspace lockfile/package metadata for dependency installation
+- next_action_instruction: inspect package-lock workspace entries around apps/web and next, repair or regenerate dependency metadata narrowly so npm install completes, without changing app source behavior.
+- success_condition_for_next_action: npm install completes and npm ls next / npm ls react react-dom do not show invalid workspace Next state.
+- verification_for_next_action: npm install, npm ls next, npm ls react react-dom, then npm run typecheck, npm run lint, npm test, npm run build if dependency repair passes.
 
 ## Closure Readiness
 - can_claim_success: false
-- blocked_by: missing rollback safety because initial Git commit is blocked by missing Git identity; Next dependency corruption/build failure remains unresolved
+- blocked_by: npm install `Invalid Version:` after dependency cleanup; Next build/dev verification not rerun
 - verification_required_before_success: npm run typecheck, npm run lint, npm test, npm run build, npm run dev reaching a usable localhost page
