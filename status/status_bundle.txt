@@ -1,7 +1,7 @@
 # Artist Web World - status_bundle
 
 ## Updated
-2026-06-13 14:23:55 +02:00
+2026-06-13 21:39:30 +02:00
 
 ## Operational Rule
 This file is the single source of truth for project status and Codex control.
@@ -56,12 +56,12 @@ Every future Codex run must:
 - After dependency repair, a separate PostCSS config issue may still block webpack builds.
 
 ## Current State
-The project has a meaningful private-v1 skeleton: public artist/release/smartlink pages, an admin cockpit, local media upload, deterministic promo/caption/social flows, local analytics events, a shared domain package, Prisma target schema, and domain tests. Fast-lane Gate 1 passed: rollback safety now exists through initial Git baseline commit d71a8b3. Fast-lane Gate 2 failed during bounded dependency repair: dependency/cache folders were removed, but npm install fails with `Invalid Version:` before reinstalling dependencies.
+The project has a meaningful private-v1 skeleton: public artist/release/smartlink pages, an admin cockpit, local media upload, deterministic promo/caption/social flows, local analytics events, a shared domain package, Prisma target schema, and domain tests. Rollback safety exists through Git commits d71a8b3 and f78eaf9. Current fast-lane run checked for old project processes, removed partial dependency artifacts, verified npm cache, added `.npm-cache/` to `.gitignore`, and attempted install with a fresh local cache. Gate 3 failed: `npm install --cache .npm-cache --prefer-online --no-audit --no-fund --foreground-scripts --loglevel=notice` did not complete within the 5 minute bounded window and left no package-lock.json and no valid node_modules/next/package.json.
 
 ## Current Blocker
-Dependency installation is currently blocked by npm/arborist error `Invalid Version:` during `npm install`.
+Dependency installation is currently blocked by npm install not completing within the bounded window while fetching/extracting packages through a fresh local cache.
 
-Exact current npm output:
+Previous blocker, now resolved by lockfile removal/regeneration attempt:
 ```text
 npm error Invalid Version:
 npm error A complete log of this run can be found in: C:\Users\knutn\AppData\Local\npm-cache\_logs\2026-06-13T12_23_18_717Z-debug-0.log
@@ -76,6 +76,27 @@ Relevant npm debug log excerpt:
 45 error Invalid Version:
 ```
 
+Previous blocker from global-cache install:
+```text
+warn tar TAR_ENTRY_ERROR ENOENT: no such file or directory, lstat 'F:\prosjekter(MAIN)\Artist_Web_World\node_modules\next\dist'
+cwd: 'F:/prosjekter(MAIN)/Artist_Web_World/node_modules/next'
+tarCode: 'TAR_ENTRY_ERROR'
+verbose exit 1
+```
+
+Current filesystem state:
+- package-lock.json: missing
+- root node_modules: exists but partial
+- node_modules/next/package.json: missing
+- .npm-cache: exists and is now ignored by Git
+
+Latest local-cache install log ended in package fetch progress, not a clean npm completion:
+```text
+npm install --cache .npm-cache --prefer-online --no-audit --no-fund --foreground-scripts --loglevel=notice
+timed out after 5 minutes
+latest local log showed registry fetches including typescript, @next/swc-win32-x64-msvc, @swc/helpers, and caniuse-lite
+```
+
 Previous known Next-internal errors are not yet rechecked after cleanup because npm install did not complete:
 - Module not found: Can't resolve './utils/route-regex'
 - Module not found: Can't resolve './websocket'
@@ -86,26 +107,26 @@ The previous error appeared inside Next internals, not app source imports.
 ## Repo Health
 - Git initialized: yes.
 - Current branch: master.
-- Current commit hash: d71a8b3.
-- Working tree clean: no; status/status_bundle.txt is modified after the baseline commit, and dependency/cache folders were removed but are ignored.
-- Rollback safety: present through initial baseline commit d71a8b3.
-- Git status: repository initialized with initial baseline commit.
+- Current commit hash: f78eaf9.
+- Working tree clean: no; .gitignore is modified, package-lock.json is deleted, status/status_bundle.txt is modified, .npm-cache exists ignored, and node_modules is partially recreated but ignored.
+- Rollback safety: present through baseline commit d71a8b3 and status checkpoint f78eaf9.
+- Git status: repository initialized with rollback commits.
 - Package/workspace structure: root workspace with apps/* and packages/*; observed workspaces are apps/web, apps/worker, and packages/domain.
-- Dependency risk after repair attempt: high; npm install currently fails with `Invalid Version:` after cleanup.
+- Dependency risk after repair attempt: high; npm install currently fails to complete within bounded time and no valid lockfile/dependency tree exists.
 - Duplication risk: previous root/app Next duplication was removed with dependency cleanup, but reinstall failed, so no valid installed dependency tree exists.
 - Ownership/boundary risk: admin UI contains workflow logic; provider/rendering packages are placeholders; runtime storage is local files instead of Prisma/Postgres; auth is not implemented.
 
 ## Dependency State
 - Node version: v24.15.0
 - npm version: 11.12.1
-- Next version: not currently installed after cleanup; npm install fails while trying to place next@16.2.9 for apps/web
+- Next version: not currently valid after cleanup; npm install begins fetching/extracting next@16.2.9 but leaves node_modules/next incomplete
 - React version: not currently installed after cleanup; previous observed version was 19.2.7
 - React DOM version: not currently installed after cleanup; previous observed version was 19.2.7
 - TypeScript version: not currently installed after cleanup; previous observed version was 6.0.3
-- Lockfile state: package-lock.json v3 present and unchanged by successful install; suspected malformed workspace/lockfile metadata remains
-- node_modules state: root node_modules missing; apps/web/node_modules missing; apps/web/.next missing
-- Invalid apps/web Next copy remains: no, it was removed; however install failed before a valid dependency tree could be recreated
-- Suspected dependency corruption/version mismatch: now narrowed to npm install/lockfile/workspace metadata issue producing `Invalid Version:`
+- Lockfile state: package-lock.json is currently deleted so npm can regenerate it, but npm install has not completed and no new lockfile exists
+- node_modules state: root node_modules exists but is partial; apps/web/node_modules missing; apps/web/.next missing
+- Invalid apps/web Next copy remains: no, it was removed; however root node_modules/next is now incomplete after failed extraction
+- Suspected dependency corruption/version mismatch: lockfile `Invalid Version` blocker appears resolved; active blocker is install completion/extraction/fetch reliability on Windows/npm 11/Node 24
 
 ## Available Scripts
 - dev: npm --workspace apps/web run dev
@@ -119,7 +140,13 @@ The previous error appeared inside Next internals, not app source imports.
 ## Verification State
 | Command | Status | Evidence | Blocking? |
 |---|---|---|---|
-| npm install | fail | `Invalid Version:` from npm/arborist while placing `next@16.2.9` for apps/web. | yes |
+| git checkpoint | pass | Commit f78eaf9 created before metadata repair. | no |
+| package metadata inspection | pass | Found malformed lockfile metadata: empty `apps/web/node_modules/next` entry and root `node_modules/next` marked extraneous. | no |
+| process check | pass | No obvious old project npm/next process found before install. | no |
+| dependency artifact cleanup | pass | Removed partial node_modules and workspace node_modules; uploads/data were absent and untouched. | no |
+| npm cache verify | pass | Global npm cache verified successfully. | no |
+| local cache setup | pass | `.npm-cache/` added to `.gitignore` and used for install attempt. | no |
+| npm install | fail | Fresh-cache install timed out after 5 minutes; package-lock remains missing and node_modules/next/package.json is missing. | yes |
 | npm run typecheck | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
 | npm run lint | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
 | npm test | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
@@ -127,20 +154,20 @@ The previous error appeared inside Next internals, not app source imports.
 | npm run dev / smoke test | not_run | Not run because Gate 2 failed. | unknown |
 
 ## Error Diagnosis
-1. Most likely cause: malformed package-lock/workspace metadata triggering npm arborist `Invalid Version:`
-   - evidence_for: npm install fails before dependency recreation; debug log shows `placeDep ROOT next@16.2.9 KEEP for: apps/web want: latest` immediately before semver `Invalid Version:`; previous audit found an empty `apps/web/node_modules/next` package-lock entry.
-   - evidence_against: package manifests themselves have standard dependency ranges, and no package.json version field is required for private workspaces.
-   - next_diagnostic_action: perform a narrow lockfile/workspace replan: inspect package-lock workspace entries around apps/web and next, then regenerate or surgically repair the lockfile without changing app source behavior.
+1. Most likely cause: npm install fetch/extraction does not complete within bounded runtime on this Windows/npm 11/Node 24 environment
+   - evidence_for: after malformed lockfile deletion, `Invalid Version` is gone; fresh-cache install progressed through registry fetches but did not complete within 5 minutes and left partial node_modules without package-lock.
+   - evidence_against: no final npm error was emitted in the bounded run; network speed or package size may be the main factor rather than a deterministic metadata error.
+   - next_diagnostic_action: run a longer bounded install with verbose logging or use a more stable Node/npm toolchain/package-manager strategy; stop if no progress appears in logs.
 
-2. Second likely cause: unpinned `latest` dependency ranges interacting with npm 11 / Node 24 workspace install behavior
-   - evidence_for: npm is resolving very new Next/React/TypeScript versions and fails during ideal-tree placement; manifests use `latest`.
-   - evidence_against: the immediate failure is an empty invalid version exception, not a normal peer dependency conflict.
-   - next_diagnostic_action: if lockfile regeneration alone fails, consider pinning a known-good Next/React/TypeScript set in a dependency-only pass.
+2. Resolved previous cause: malformed package-lock/workspace metadata triggering npm arborist `Invalid Version:`
+   - evidence_for: old lockfile contained empty `apps/web/node_modules/next` and extraneous root Next; deleting package-lock.json moved npm past `Invalid Version`.
+   - evidence_against: no new valid lockfile exists yet, so metadata repair is incomplete.
+   - next_diagnostic_action: regenerate a valid package-lock.json after resolving extraction failure.
 
-3. Third likely cause: previous corrupt workspace-local Next install
-   - evidence_for: previous audit found incomplete apps/web/node_modules/next and invalid/extraneous Next state.
-   - evidence_against: that physical incomplete folder has now been removed; current active blocker is npm install failure.
-   - next_diagnostic_action: resolve npm install first, then verify no incomplete workspace-local Next copy is recreated.
+3. Still possible: Next package extraction/cache issue
+   - evidence_for: prior global-cache install hit `TAR_ENTRY_ERROR ENOENT ... node_modules\next\dist`.
+   - evidence_against: latest local-cache attempt timed out during fetch progress rather than showing the same tar error.
+   - next_diagnostic_action: after cleaning partial node_modules, retry with extended timeout and inspect logs for repeated tar errors.
 
 ## Product Implementation Status
 | Module | Status | Evidence / Notes |
@@ -183,34 +210,34 @@ The previous error appeared inside Next internals, not app source imports.
 - status/status_bundle.txt: this single operational truth file.
 
 ## Last Action Taken
-This run set repo-local Git identity to `Artist Web World Local <artist-web-world@local.invalid>`, verified staged files excluded dependency/cache/env/runtime data, created initial rollback baseline commit d71a8b3, ran dependency diagnostics, removed dependency/cache artifacts (`node_modules`, `apps/web/node_modules`, `apps/web/.next`), stopped an old project dev cmd process that was locking a Next SWC binary, and attempted `npm install`. Gate 2 failed because `npm install` exits with `Invalid Version:` before recreating dependencies. No product source behavior, auth/security behavior, feature scope, uploads, or app data were changed.
+This run checked for old project npm/next processes, cleaned partial dependency artifacts, verified npm cache, added `.npm-cache/` to `.gitignore`, and attempted `npm install` with a fresh local cache and no audit/fund. The install did not complete within the 5 minute gate window; package-lock.json is still missing and node_modules/next/package.json is missing. No product source behavior, auth/security behavior, feature scope, uploads, or app data were changed.
 
 ## Files Changed In This Run
 - modified: status/status_bundle.txt
-- baseline commit created: d71a8b3 Initial Artist Web World baseline
-- removed ignored dependency/cache artifacts: node_modules/, apps/web/node_modules/, apps/web/.next/
-- package-lock.json changed: no successful npm install completed; no intentional lockfile edit made
+- modified: .gitignore, adding `.npm-cache/`
+- package-lock.json remains deleted for regeneration, but npm install failed before a new lockfile was created
+- node_modules partially recreated by failed npm install and remains ignored
+- .npm-cache created by install attempt and remains ignored
 - package.json files changed: no
 - PostCSS config changed: no
-- .gitignore changed: included in baseline commit from previous rollback-safety staging
 
 ## Recommended Next Action
-Perform a narrow dependency lockfile/workspace replan to resolve npm install `Invalid Version:` without changing app source behavior.
+Perform a narrow environment/package-manager replan for dependency installation: clean partial node_modules, then run a longer bounded npm install or use a stable Node/npm strategy to regenerate package-lock without changing app source behavior.
 
 ## Fallback Action
-Restore from Git baseline commit d71a8b3 if the dependency replan fails or requires broader changes than lockfile/package metadata repair.
+Restore package-lock.json from commit f78eaf9 or reset to rollback baseline if the environment/package-manager replan requires broader changes than dependency installation repair.
 
 ## Stop Path Signal
 Codex must stop and return control to human/ChatGPT if repair requires deleting folders, changing dependency versions, rewriting lockfiles, modifying user data under apps/web/data or apps/web/public/uploads, or changing auth/security behavior before rollback safety exists.
 
 ## Execution Contract For Next Codex Run
 - next_action_type: code_patch
-- next_action_target: npm workspace lockfile/package metadata for dependency installation
-- next_action_instruction: inspect package-lock workspace entries around apps/web and next, repair or regenerate dependency metadata narrowly so npm install completes, without changing app source behavior.
-- success_condition_for_next_action: npm install completes and npm ls next / npm ls react react-dom do not show invalid workspace Next state.
-- verification_for_next_action: npm install, npm ls next, npm ls react react-dom, then npm run typecheck, npm run lint, npm test, npm run build if dependency repair passes.
+- next_action_target: dependency installation environment/package-manager strategy
+- next_action_instruction: clean partial node_modules, choose a stable bounded install strategy for npm/Node on Windows, regenerate package-lock.json via install, and do not change app source behavior.
+- success_condition_for_next_action: npm install completes, package-lock.json exists, node_modules/next/package.json exists, and npm ls next / npm ls react react-dom do not show invalid workspace Next state.
+- verification_for_next_action: npm install, npm ls next, npm ls react react-dom, npm ls typescript, then npm run typecheck, npm run lint, npm test, npm run build if dependency repair passes.
 
 ## Closure Readiness
 - can_claim_success: false
-- blocked_by: npm install `Invalid Version:` after dependency cleanup; Next build/dev verification not rerun
+- blocked_by: npm install timeout/incomplete dependency tree; package-lock.json missing; node_modules/next incomplete; build/dev verification not rerun
 - verification_required_before_success: npm run typecheck, npm run lint, npm test, npm run build, npm run dev reaching a usable localhost page
