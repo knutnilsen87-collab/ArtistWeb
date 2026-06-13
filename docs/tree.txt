@@ -1,0 +1,143 @@
+Artist_Web_World_Private_Market_Complete_Codex_Pack/
+├── 00_START_HERE/
+│   ├── CODEX_MASTER_BUILD_BRIEF.md
+│   ├── Document_Priority_and_Source_of_Truth.md
+│   ├── Project_Intake_and_Scoring.md
+│   ├── Project_Profile_Card.md
+│   ├── Project_Type_Selection.md
+│   └── README_Start_Here.md
+├── 01_Strategy/
+│   ├── Assumptions_NonGoals_and_Constraints.md
+│   ├── Executive_Summary.md
+│   ├── Success_Metrics_and_KPIs.md
+│   └── Vision_Mission_and_Goals.md
+├── 02_Product/
+│   ├── Analytics_Tracking_Plan.md
+│   ├── Business_Rules.md
+│   ├── Calm_Autopilot_UX_Doctrine.md
+│   ├── Content_Copy_Deck.md
+│   ├── EchoVault_Licensing_Model.md
+│   ├── Functional_Specification.md
+│   ├── Market_Leader_Total_Product_DoD.md
+│   ├── PRD_Product_Requirements_Document.md
+│   ├── Proof_of_Effort_Standard.md
+│   ├── Release_Cockpit_and_Promo_Engine.md
+│   ├── Roles_and_Permissions_Matrix.md
+│   ├── Trend_Intelligence_Engine.md
+│   ├── User_Journeys.md
+│   └── User_Personas.md
+├── 03_Design/
+│   ├── Accessibility_Requirements.md
+│   ├── Audio_Player_UX.md
+│   ├── Design_System.md
+│   ├── Information_Architecture.md
+│   ├── UI_Specification.md
+│   ├── UX_Flows.md
+│   └── Visual_Reference_Echo_Groove.md
+├── 04_Technical/
+│   ├── API_Specification.md
+│   ├── Architecture_Decisions.md
+│   ├── Audio_Processing_Pipeline.md
+│   ├── Canonical_Domain_Model_v1.md
+│   ├── Data_Model.md
+│   ├── OpenAPI_MVP_Spec.yaml
+│   ├── Provider_Contract_Spec_v1.md
+│   ├── Provider_Probe_vs_Verify_Rule.md
+│   ├── Safe_Execution_Architecture.md
+│   ├── SQL_Schema_v1.sql
+│   ├── System_Architecture.md
+│   ├── Technical_Architecture_Spec.md
+│   ├── Technical_Specification.md
+│   └── Worker_State_Machine_Spec.md
+├── 05_Delivery/
+│   ├── Backlog_Epics_User_Stories.md
+│   ├── Build_Order_and_First_10_PRs.md
+│   ├── CODEX_TASK_GRAPH.md
+│   ├── Dependency_Map.md
+│   ├── Estimation_and_Resourcing.md
+│   ├── Implementation_Phases.md
+│   └── Roadmap_and_Milestones.md
+├── 06_QA/
+│   ├── Acceptance_Criteria.md
+│   ├── Definition_of_Done.md
+│   ├── Release_Checklist.md
+│   ├── Release_Gate_Profile.md
+│   ├── Test_Cases.md
+│   └── Test_Plan.md
+├── 07_Operations/
+│   ├── AI_Agent_Workflow.md
+│   ├── Backup_and_Recovery.md
+│   ├── CI_CD_Runbook.md
+│   ├── Incident_Response.md
+│   ├── Local_Setup_Guide.md
+│   ├── Monitoring_and_Alerting.md
+│   └── Observability_Minimum_Contract.md
+├── 08_Security_Legal/
+│   ├── AI_Provenance_and_Copyright_Policy.md
+│   ├── Compliance_Requirements.md
+│   ├── Endpoint_Permissions_Matrix.md
+│   ├── Privacy_and_Data_Handling.md
+│   ├── Security_Requirements.md
+│   └── Terms_and_Policies_Notes.md
+├── 09_Project_Control/
+│   ├── Change_Log.md
+│   ├── Decision_Log.md
+│   ├── Open_Questions_Table.md
+│   ├── Specified_Implemented_Validated_Status.md
+│   └── Stakeholder_Approvals.md
+├── 10_Starter_Kit/
+│   ├── repo/
+│   │   ├── apps/
+│   │   │   └── .gitkeep
+│   │   ├── docs/
+│   │   │   └── .gitkeep
+│   │   ├── infra/
+│   │   │   └── .gitkeep
+│   │   ├── packages/
+│   │   │   └── .gitkeep
+│   │   ├── scripts/
+│   │   │   └── .gitkeep
+│   │   ├── services/
+│   │   │   └── .gitkeep
+│   │   ├── tests/
+│   │   │   └── .gitkeep
+│   │   ├── .editorconfig
+│   │   ├── .env.example
+│   │   ├── .gitignore
+│   │   ├── package.json
+│   │   ├── pnpm-workspace.yaml
+│   │   └── README.md
+│   ├── Implementation_Starter_Pack.md
+│   ├── README_Starter_Kit.md
+│   └── Repo_Structure_and_Conventions.md
+├── 11_Handoffs/
+│   ├── CODEX_EXECUTION_PROMPT.md
+│   ├── CTO_Developer_Handoff.md
+│   └── Finished_Product_Vision_and_Operating_Model.md
+├── 12_Optional_Modules/
+│   ├── AI_Agent_Module/
+│   │   └── AI_Agent_Notes.md
+│   ├── Audio_Engine_Module/
+│   │   └── Audio_Engine_Notes.md
+│   ├── Backend_API_Module/
+│   │   └── Backend_API_Notes.md
+│   ├── Data_ML_Module/
+│   │   └── Data_ML_Notes.md
+│   ├── Desktop_Plugin_Module/
+│   │   └── Desktop_Plugin_Notes.md
+│   ├── Enterprise_Security_Module/
+│   │   └── Enterprise_Security_Notes.md
+│   ├── Marketplace_Ecosystem_Module/
+│   │   └── Marketplace_Ecosystem_Notes.md
+│   ├── Mobile_App_Module/
+│   │   └── Mobile_App_Notes.md
+│   ├── Web_App_Module/
+│   │   └── Web_App_Notes.md
+│   └── README_Optional_Modules.md
+├── 13_Tools_and_Helpers/
+│   ├── Project_Cloning_Instructions.md
+│   └── Universal_Placeholder_Glossary.md
+├── 99_Archive/
+│   └── README_Archive.md
+├── MASTER_TEMPLATE_README.md
+└── tree.txt

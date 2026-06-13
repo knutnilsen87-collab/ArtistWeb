@@ -1,0 +1,220 @@
+# Artist Web World - status_bundle
+
+## Updated
+2026-06-13 14:16:00 +02:00
+
+## Operational Rule
+This file is the single source of truth for project status and Codex control.
+Every future Codex run must:
+1. read this file first
+2. follow recommended_next_action unless instructed otherwise
+3. update this file before stopping
+4. never claim success without verification
+5. keep chat responses concise and do not paste the full status bundle unless explicitly requested
+
+## Project Identity
+- Project name: artist-web-world
+- Repo path: F:\prosjekter(MAIN)\Artist_Web_World
+- Project type: npm workspace / Next.js web app with local worker
+- Package manager: npm, with a package-lock.json lockfile
+- Workspace structure: apps/* and packages/*
+- Main app: apps/web
+- Worker: apps/worker
+- Shared domain package: packages/domain
+- Public site: http://localhost:3000
+- Admin cockpit: http://localhost:3000/admin
+
+## Locked Decisions
+- Private market-complete version first.
+- Echo Groove is the first live artist/theme.
+- Future multi-artist readiness should be preserved via artist_id / artistId.
+- Manual social fallback is first-class.
+- No public signup or billing yet.
+- No accidental website or social publish.
+- No success claims without verification.
+
+## Facts
+- Root scripts include dev, worker:dev, build, lint, typecheck, test, and db:seed.
+- apps/web is a Next.js App Router application.
+- apps/worker is a placeholder TypeScript worker that logs queue names.
+- packages/domain contains shared domain types and pure business helpers.
+- prisma/schema.prisma documents a PostgreSQL target schema.
+- Runtime data currently uses local JSON/files through apps/web/lib/store.ts.
+- This folder was observed as not being a Git repository during the audit.
+- Rollback safety is missing unless an external/manual backup exists.
+- apps/web/node_modules/next exists but appears incomplete/invalid.
+- apps/web/node_modules/next/package.json was missing during the audit.
+- node_modules/next/package.json existed and reported Next 16.2.9.
+- npm ls next reported next@16.2.9 extraneous at root and invalid Next under apps/web.
+- package-lock.json contained an empty apps/web/node_modules/next entry and a populated node_modules/next entry.
+- The missing files from the visible error were present under root node_modules/next and missing under apps/web/node_modules/next.
+
+## Assumptions
+- The current visible dev-server error is caused by dependency installation state, not user imports.
+- A clean dependency reinstall will likely remove the broken workspace-local Next copy.
+- Using latest for Next, React, React DOM, TypeScript, and type packages increases version drift risk.
+- After dependency repair, a separate PostCSS config issue may still block webpack builds.
+
+## Current State
+The project has a meaningful private-v1 skeleton: public artist/release/smartlink pages, an admin cockpit, local media upload, deterministic promo/caption/social flows, local analytics events, a shared domain package, Prisma target schema, and domain tests. It is not currently verified as runnable because the Next build is blocked by dependency corruption. Fast-lane Gate 1 is blocked: Git exists and safe files are staged, but the initial baseline commit cannot be created until Git user.name/user.email is configured or a manual backup is confirmed.
+
+## Current Blocker
+Next.js fails with module-not-found errors inside Next internals under apps/web/node_modules/next/dist/....
+
+Known errors from previous context:
+- Module not found: Can't resolve './utils/route-regex'
+- Module not found: Can't resolve './websocket'
+- npm run build reproduced the issue as 188 Turbopack module-not-found errors.
+
+The error appears inside Next internals, not app source imports.
+
+## Repo Health
+- Git initialized: yes.
+- Current branch: master.
+- Current commit hash: none; initial commit is blocked.
+- Working tree clean: no; baseline files are staged but not committed.
+- Rollback safety: blocked because Git author identity is not configured.
+- Git status: repository initialized, no commits yet; safe project files are staged for the initial baseline commit.
+- Package/workspace structure: root workspace with apps/* and packages/*; observed workspaces are apps/web, apps/worker, and packages/domain.
+- Dependency risk: high because package manifests use latest and installed dependency state is inconsistent.
+- Duplication risk: high for Next because root node_modules/next and apps/web/node_modules/next disagree.
+- Ownership/boundary risk: admin UI contains workflow logic; provider/rendering packages are placeholders; runtime storage is local files instead of Prisma/Postgres; auth is not implemented.
+
+## Dependency State
+- Node version: v24.15.0
+- npm version: 11.12.1
+- Next version(s): 16.2.9 observed at root; workspace-local apps/web Next invalid/incomplete
+- React version(s): 19.2.7
+- React DOM version(s): 19.2.7
+- TypeScript version: 6.0.3
+- Lockfile state: package-lock.json v3 present; pnpm-workspace.yaml present; no pnpm-lock.yaml observed
+- node_modules state: root node_modules exists; apps/web/node_modules exists and contains an incomplete Next folder
+- Suspected dependency corruption/version mismatch: yes, strongest evidence is missing apps/web/node_modules/next/package.json and missing Next internal files there while root Next has them
+
+## Available Scripts
+- dev: npm --workspace apps/web run dev
+- worker:dev: npm --workspace apps/worker run dev
+- build: npm --workspace apps/web run build
+- lint: npm --workspace apps/web run lint
+- typecheck: npm --workspace apps/web run typecheck && npm --workspace @aww/domain run typecheck
+- test: tsx tests/domain.test.ts
+- db:seed: tsx scripts/seed.ts
+
+## Verification State
+| Command | Status | Evidence | Blocking? |
+|---|---|---|---|
+| npm run typecheck | pass | Web and @aww/domain tsc --noEmit completed with exit code 0. | no |
+| npm run lint | pass | Web lint script is tsc --noEmit; completed with exit code 0. | no |
+| npm test | pass | Domain tests passed. | no |
+| npm run build | fail | Next 16.2.9 Turbopack failed with 188 Next-internal module-not-found errors under apps/web/node_modules/next. | yes |
+| npm --workspace apps/web exec next build -- --webpack | fail | Webpack diagnostic avoided the 188 missing-module errors but failed on PostCSS: custom config must export a plugins key. | yes |
+| npm run dev | not_run | Build reproduced the visible Next-internal blocker without leaving a dev server running. | unknown |
+
+## Error Diagnosis
+1. Most likely cause: corrupt/incomplete workspace-local Next install
+   - evidence_for: apps/web/node_modules/next/package.json missing; missing Next internal files absent there but present under root node_modules/next; npm ls next reports invalid workspace Next.
+   - evidence_against: root node_modules/next exists and can start next build, so not every Next copy is absent.
+   - next_diagnostic_action: after rollback baseline, clean dependency state and reinstall from lockfile/package manifests.
+
+2. Second likely cause: lockfile/workspace install mismatch
+   - evidence_for: package-lock.json contains apps/web/node_modules/next as an empty object while root node_modules/next is populated and marked extraneous.
+   - evidence_against: TypeScript, React, and domain tests still resolve successfully.
+   - next_diagnostic_action: inspect regenerated lockfile after a clean install and ensure Next is owned by the web workspace.
+
+3. Third likely cause: unpinned latest versions plus Next 16/Turbopack behavior
+   - evidence_for: dependencies use latest and currently resolve to very new versions: Next 16.2.9, React 19.2.7, TypeScript 6.0.3.
+   - evidence_against: the concrete missing files are an installation integrity problem, and webpack gets past the internal missing-module failure.
+   - next_diagnostic_action: after install repair, decide whether to pin stable versions if failures remain.
+
+## Product Implementation Status
+| Module | Status | Evidence / Notes |
+|---|---|---|
+| Artist Website Engine | implemented_unverified | Home, release, smartlink routes exist; blocked by build failure. |
+| Release Cockpit | partial | Admin route and cockpit UI exist; no auth protection observed. |
+| Media Upload | partial | Upload API writes local files; no S3/signed URL flow. |
+| Audio Player | implemented_unverified | Client audio player and analytics event exist; not browser-verified. |
+| Promo Engine | partial | Generates SVG promo assets and ZIP; no video rendering/Remotion/FFmpeg worker. |
+| Caption/Trend Assistant | partial | Deterministic caption generation exists; no trend intelligence/provider data. |
+| Social Manual Fallback | partial | Manual mark-posted flow exists; provider readiness absent. |
+| Provider Adapters | not_started | Provider packages are placeholders. |
+| Analytics | partial | Local event tracking and simple metrics exist; no dashboard-grade reporting or PostHog/provider sync. |
+| Worker/Jobs | placeholder | Worker logs queue names only. |
+| Auth/Security | not_started | Admin route and APIs appear unprotected. |
+| QA/Test Coverage | partial | Domain tests pass; no integration/E2E tests observed. |
+
+## Repo Map
+- package.json: root workspace scripts and dev dependencies.
+- package-lock.json: npm lockfile; currently part of suspected dependency mismatch.
+- pnpm-workspace.yaml: workspace hint exists, but npm is the active observed package manager.
+- .env.example: DB/auth/storage/queue/provider template.
+- README.md: local setup and app overview.
+- Start Artist Web World.bat: Windows launcher; runs npm install, worker, web, and opens browser.
+- apps/web: Next.js web/admin app.
+- apps/web/app: public, admin, and API routes.
+- apps/web/components: AdminCockpit, AudioPlayer, SmartlinkActions.
+- apps/web/lib/store.ts: local JSON/file persistence and workflow helpers.
+- apps/web/public/generated: generated public assets.
+- apps/web/public/uploads: uploaded media/user data.
+- apps/web/.next: generated Next cache.
+- apps/web/node_modules: generated dependency folder; currently contains invalid Next state.
+- apps/worker: local worker placeholder.
+- packages/domain: shared domain model and business helpers.
+- packages/config, packages/providers, packages/rendering, packages/types: placeholder future packages.
+- prisma: target production Prisma schema.
+- scripts: utility scripts, including seed.ts.
+- tests: domain test coverage.
+- docs: product, technical, QA, delivery, ops, handoff documentation.
+- status/status_bundle.txt: this single operational truth file.
+
+## Last Action Taken
+This run updated the operational rule to keep chat responses concise and avoid pasting the full status bundle unless explicitly requested. The project remains stopped at Fast-lane Gate 1 because Git user.name/user.email are not configured. No dependency repair, npm install, node_modules deletion, package version change, source behavior change, build repair, or dev smoke test was attempted.
+
+Exact Git error:
+```text
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'knutn@EchoGroove_HD.(none)')
+```
+
+Current Git identity check:
+```text
+NO_USER_NAME
+NO_USER_EMAIL
+```
+
+## Files Changed In This Run
+- modified: status/status_bundle.txt
+- pending from previous rollback-safety attempt: .git/ initialized
+- pending from previous rollback-safety attempt: .gitignore modified with safe generated/dependency/runtime exclusions
+- initial Git commit hash: not_created; commit blocked by missing Git identity
+
+## Recommended Next Action
+Configure Git identity for this repository or make a full manual folder backup, then complete the initial baseline commit.
+
+## Fallback Action
+If Git identity should not be configured, make a full manual folder backup before allowing dependency cleanup or package changes.
+
+## Stop Path Signal
+Codex must stop and return control to human/ChatGPT if repair requires deleting folders, changing dependency versions, rewriting lockfiles, modifying user data under apps/web/data or apps/web/public/uploads, or changing auth/security behavior before rollback safety exists.
+
+## Execution Contract For Next Codex Run
+- next_action_type: verify_only
+- next_action_target: Git identity and initial baseline commit for F:\prosjekter(MAIN)\Artist_Web_World
+- next_action_instruction: configure Git user.name/user.email using user-provided identity or confirm a manual full-folder backup, then complete the initial baseline commit before any dependency cleanup.
+- success_condition_for_next_action: rollback safety exists through a baseline Git commit or explicit manual backup confirmation and is documented in this file.
+- verification_for_next_action: git status, git rev-parse --short HEAD, git log -1 --oneline if Git commit succeeds, or explicit user confirmation of backup if not.
+
+## Closure Readiness
+- can_claim_success: false
+- blocked_by: missing rollback safety because initial Git commit is blocked by missing Git identity; Next dependency corruption/build failure remains unresolved
+- verification_required_before_success: npm run typecheck, npm run lint, npm test, npm run build, npm run dev reaching a usable localhost page

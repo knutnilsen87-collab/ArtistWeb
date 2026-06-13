@@ -1,0 +1,108 @@
+openapi: 3.0.3
+info:
+  title: Artist Web World / Echo Groove Launch OS API
+  version: 1.0.0-private
+  description: Private market-complete API contract for release cockpit, promo engine, social fallback, and analytics.
+servers:
+  - url: https://example.com/api
+paths:
+  /admin/releases:
+    get:
+      summary: List releases
+      responses:
+        "200":
+          description: Releases
+    post:
+      summary: Create release draft
+      requestBody:
+        required: true
+      responses:
+        "201":
+          description: Release created
+  /admin/releases/{releaseId}:
+    get:
+      summary: Get release
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Release
+    patch:
+      summary: Update release metadata
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Release updated
+  /admin/releases/{releaseId}/publish:
+    post:
+      summary: Publish release to public website
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Published
+  /admin/uploads/presign:
+    post:
+      summary: Create signed upload URL for media
+      responses:
+        "200":
+          description: Upload URL
+  /admin/releases/{releaseId}/promo/render:
+    post:
+      summary: Start promo render job
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "202":
+          description: Render job queued
+  /admin/releases/{releaseId}/captions/generate:
+    post:
+      summary: Generate platform-specific captions and hashtags
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Caption options
+  /admin/social-posts/{postId}/manual-complete:
+    post:
+      summary: Mark a social post as manually published
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Manual post completed
+  /public/events:
+    post:
+      summary: Capture public analytics event
+      responses:
+        "204":
+          description: Event accepted
+components:
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        ok: { type: boolean }
+        error_code: { type: string }
+        message: { type: string }
+        recoverable: { type: boolean }
+        recommended_action: { type: string }

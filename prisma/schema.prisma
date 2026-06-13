@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Artist {
+  id        String    @id
+  name      String
+  slug      String    @unique
+  tagline   String
+  bio       String
+  heroImage String
+  accent    String
+  releases  Release[]
+}
+
+model Release {
+  id            String           @id
+  artistId      String
+  artist        Artist           @relation(fields: [artistId], references: [id])
+  title         String
+  slug          String           @unique
+  status        String
+  releaseDate   DateTime
+  description   String
+  genre         String
+  mood          String
+  smartlinkUrl  String?
+  audioAssetId  String?
+  coverAssetId  String?
+  createdAt     DateTime
+  updatedAt     DateTime
+  publishedAt   DateTime?
+  mediaAssets   MediaAsset[]
+  promoAssets   PromoAsset[]
+  captionSets   CaptionSet[]
+  socialPosts   SocialPost[]
+  analytics     AnalyticsEvent[]
+}
+
+model MediaAsset {
+  id        String   @id
+  releaseId String
+  release   Release  @relation(fields: [releaseId], references: [id])
+  kind      String
+  filename  String
+  url       String
+  mimeType  String
+  size      Int
+  createdAt DateTime
+}
+
+model PromoAsset {
+  id                String   @id
+  releaseId         String
+  release           Release  @relation(fields: [releaseId], references: [id])
+  format            String
+  title             String
+  url               String
+  status            String
+  humanErrorMessage String?
+  createdAt         DateTime
+}
+
+model CaptionSet {
+  id          String   @id
+  releaseId   String
+  release     Release  @relation(fields: [releaseId], references: [id])
+  mode        String
+  platform    String
+  caption     String
+  hashtags    String[]
+  explanation String
+  approved    Boolean
+  createdAt   DateTime
+}
+
+model SocialPost {
+  id                String   @id
+  releaseId         String
+  release           Release  @relation(fields: [releaseId], references: [id])
+  platform          String
+  status            String
+  captionSetId      String?
+  promoAssetId      String?
+  externalUrl       String?
+  manualMetrics     Json?
+  humanErrorMessage String?
+  updatedAt         DateTime
+}
+
+model AnalyticsEvent {
+  id        String   @id
+  releaseId String?
+  release   Release? @relation(fields: [releaseId], references: [id])
+  type      String
+  label     String
+  metadata  Json?
+  createdAt DateTime
+}
