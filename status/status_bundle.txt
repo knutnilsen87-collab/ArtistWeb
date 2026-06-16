@@ -358,3 +358,165 @@ Human review could not continue because the page did not open.
 ### Single-Document Rule
 All relevant launch diagnostics, URLs, errors, process information, and next actions must be written into this status_bundle.txt file. The user should not need to manage separate log files.
 
+
+## Latest Transition - Admin Visual Contrast Polish
+
+Updated: 2026-06-16 18:20:23 +02:00
+
+### What changed
+Applied a marker-based visual polish block to pps/web/app/globals.css.
+
+### Scope lock
+Visual-only change. No release data logic, upload logic, publish logic, API behavior, provider behavior, auth behavior, package structure, or dependencies changed.
+
+### Intended visual effect
+Move the admin cockpit closer to reference screenshot #1:
+- richer violet/dark liquid glass background
+- stronger panel contrast
+- clearer borders
+- brighter readable text
+- stronger selected/sidebar states
+- more dimensional purple CTA buttons
+
+### Files changed
+- pps/web/app/globals.css
+- status/status_bundle.txt
+
+### Rollback path
+Restore backups from:
+$BackupDir
+
+Or remove the CSS block between:
+AWW_ADMIN_VISUAL_POLISH_START
+and
+AWW_ADMIN_VISUAL_POLISH_END.
+
+### Verification state
+Pending:
+- lint/typecheck/build
+- manual /admin visual review against reference screenshot #1
+
+### Recommended Next Action
+Run validation commands, refresh /admin, and compare colors/contrast against reference screenshot #1.
+
+### Fallback Action
+If the visual result is too broad, too bright, or affects non-admin surfaces, remove the marker block or restore the backup.
+
+### Repo Health
+Preserved. This is a scoped web-layer visual patch with no dependency, package, schema, or behavior changes.
+
+
+## Latest Transition - Pixel Target V2 Visual Patch
+
+Updated: 2026-06-16 18:29:17 +02:00
+
+### What changed
+Applied a marker-based Pixel Target V2 CSS pass to pps/web/app/globals.css.
+
+### Source of truth
+The reference screenshot and handoff spec are the visual target.
+
+### Scope lock
+Visual-only change. No release data logic, upload logic, publish logic, provider logic, API behavior, auth behavior, package structure, schema, or dependency changes intended.
+
+### Intended visual effect
+- darker technical base background
+- subtle grid background
+- lower-right violet glow
+- more precise sidebar width/contrast
+- stronger active release/tab states
+- darker, cleaner panels
+- less grey haze
+- sharper text contrast
+- target-style purple CTA buttons
+
+### Files changed
+- pps/web/app/globals.css
+- status/status_bundle.txt
+
+### Rollback path
+Restore backups from:
+$BackupDir
+
+Or remove the CSS block between:
+AWW_PIXEL_TARGET_V2_START
+and
+AWW_PIXEL_TARGET_V2_END.
+
+### Verification state
+Pending:
+- lint/typecheck/build
+- manual /admin screenshot comparison against target
+
+### Recommended Next Action
+Refresh /admin with Ctrl+F5 and compare visually against the reference screenshot.
+
+### Fallback Action
+If the visual patch is too broad or affects non-admin surfaces, remove the marker block or restore the backup.
+
+### Repo Health
+Preserved. Scoped web-layer CSS patch, no dependency changes, no package boundary changes, no behavior changes.
+
+
+## Latest Verification - Pixel Target V2 Visual Patch
+
+Updated: 2026-06-16 18:30:27 +02:00
+
+### Verification result
+Manual visual review passed.
+
+### Evidence
+/admin was refreshed and compared against the Pixel Target V2 reference screenshot.
+
+### Result
+Visual target pass accepted for colors, contrast, panel depth, sidebar state, dark technical background, CTA styling, and overall cockpit feel.
+
+### Closure readiness
+Can claim visual patch success: yes.
+Can claim full product completion: no.
+
+### Recommended Next Action
+Commit and push the visual patch after checking git status --short.
+
+
+## Latest Verification - Pixel Target V2 Visual Patch
+
+Updated: 2026-06-16 18:39:29 +02:00
+
+### Verification result
+Manual visual review passed.
+
+### Evidence
+/admin was refreshed and compared against the Pixel Target V2 reference screenshot.
+
+### Result
+Visual target pass accepted for colors, contrast, panel depth, sidebar state, dark technical background, CTA styling, and overall cockpit feel.
+
+### Closure readiness
+Can claim visual patch success: yes.
+Can claim full product completion: no.
+
+### Recommended Next Action
+Commit and push the visual patch after checking git status --short.
+
+
+## Latest Verification - Pixel Target V2 Visual Patch
+
+Updated: 2026-06-16 18:47:25 +02:00
+
+### Verification result
+Manual visual review passed.
+
+### Evidence
+/admin was refreshed and compared against the Pixel Target V2 reference screenshot.
+
+### Result
+Visual target pass accepted for colors, contrast, panel depth, sidebar state, dark technical background, CTA styling, and overall cockpit feel.
+
+### Closure readiness
+Can claim visual patch success: yes.
+Can claim full product completion: no.
+
+### Recommended Next Action
+Commit and push the visual patch after checking git status --short.
+
