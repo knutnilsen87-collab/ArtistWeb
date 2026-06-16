@@ -6,7 +6,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   const body = await request.json();
   const platform = body.platform as SocialPlatform;
-  if (!["instagram", "tiktok", "youtube"].includes(platform)) {
+  if (!["instagram", "tiktok", "facebook", "youtube"].includes(platform)) {
     return NextResponse.json({ error: "Unsupported platform." }, { status: 400 });
   }
   const post = await updateSocialPost(id, platform, body);

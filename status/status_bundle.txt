@@ -1,28 +1,32 @@
 # Artist Web World - status_bundle
 
 ## Updated
-2026-06-13 21:39:30 +02:00
+2026-06-15 17:27:40 +02:00
 
 ## Operational Rule
 This file is the single source of truth for project status and Codex control.
 Every future Codex run must:
-1. read this file first
-2. follow recommended_next_action unless instructed otherwise
-3. update this file before stopping
-4. never claim success without verification
-5. keep chat responses concise and do not paste the full status bundle unless explicitly requested
+1. start in `C:\aww-run`
+2. read `C:\aww-run\status\status_bundle.txt` first
+3. follow `Recommended Next Action` unless instructed otherwise
+4. update this file before stopping
+5. never claim full product completion without verification
+6. keep chat responses concise and do not paste the full status bundle unless explicitly requested
 
 ## Project Identity
 - Project name: artist-web-world
-- Repo path: F:\prosjekter(MAIN)\Artist_Web_World
+- Repo path: C:\aww-run
+- Canonical working tree: C:\aww-run
+- Old F: folder: F:\prosjekter(MAIN)\Artist_Web_World
+- Old F: folder status: archive/fallback only; do not use it for npm install/dev/build unless explicitly reopened
 - Project type: npm workspace / Next.js web app with local worker
-- Package manager: npm, with a package-lock.json lockfile
+- Package manager: npm, with package-lock.json
 - Workspace structure: apps/* and packages/*
 - Main app: apps/web
 - Worker: apps/worker
 - Shared domain package: packages/domain
-- Public site: http://localhost:3000
-- Admin cockpit: http://localhost:3000/admin
+- Public site: http://localhost:3000 when port 3000 is free
+- Admin cockpit: http://localhost:3000/admin when port 3000 is free
 
 ## Locked Decisions
 - Private market-complete version first.
@@ -31,213 +35,326 @@ Every future Codex run must:
 - Manual social fallback is first-class.
 - No public signup or billing yet.
 - No accidental website or social publish.
-- No success claims without verification.
-
-## Facts
-- Root scripts include dev, worker:dev, build, lint, typecheck, test, and db:seed.
-- apps/web is a Next.js App Router application.
-- apps/worker is a placeholder TypeScript worker that logs queue names.
-- packages/domain contains shared domain types and pure business helpers.
-- prisma/schema.prisma documents a PostgreSQL target schema.
-- Runtime data currently uses local JSON/files through apps/web/lib/store.ts.
-- This folder was observed as not being a Git repository during the audit.
-- Rollback safety is missing unless an external/manual backup exists.
-- apps/web/node_modules/next exists but appears incomplete/invalid.
-- apps/web/node_modules/next/package.json was missing during the audit.
-- node_modules/next/package.json existed and reported Next 16.2.9.
-- npm ls next reported next@16.2.9 extraneous at root and invalid Next under apps/web.
-- package-lock.json contained an empty apps/web/node_modules/next entry and a populated node_modules/next entry.
-- The missing files from the visible error were present under root node_modules/next and missing under apps/web/node_modules/next.
-
-## Assumptions
-- The current visible dev-server error is caused by dependency installation state, not user imports.
-- A clean dependency reinstall will likely remove the broken workspace-local Next copy.
-- Using latest for Next, React, React DOM, TypeScript, and type packages increases version drift risk.
-- After dependency repair, a separate PostCSS config issue may still block webpack builds.
+- No success claims for full product completion without verification.
 
 ## Current State
-The project has a meaningful private-v1 skeleton: public artist/release/smartlink pages, an admin cockpit, local media upload, deterministic promo/caption/social flows, local analytics events, a shared domain package, Prisma target schema, and domain tests. Rollback safety exists through Git commits d71a8b3 and f78eaf9. Current fast-lane run checked for old project processes, removed partial dependency artifacts, verified npm cache, added `.npm-cache/` to `.gitignore`, and attempted install with a fresh local cache. Gate 3 failed: `npm install --cache .npm-cache --prefer-online --no-audit --no-fund --foreground-scripts --loglevel=notice` did not complete within the 5 minute bounded window and left no package-lock.json and no valid node_modules/next/package.json.
+`C:\aww-run` is now the intended canonical working tree. It was cloned from the old F: repo, installed cleanly under repo-local Node v22.22.3/npm 10.9.8, regenerated package-lock.json, and verified through dependency checks, typecheck, lint, tests, build, and dev smoke.
+
+The original F: dependency issue is bypassed, not repaired. The old F: folder remains archive/fallback only and must not be used for normal npm install/dev/build unless explicitly reopened.
+
+The app is buildable and viewable from `C:\aww-run`. During this run, port 3000 was already occupied by another Next dev process from `F:\EchoGroove\webside`, so `C:\aww-run` smoke verification used `127.0.0.1:3001` to avoid falsely verifying the wrong app. `/` and `/admin` both returned HTTP 200 from `C:\aww-run`.
+
+A clickable Windows launcher now exists at `C:\aww-run\Start Artist Web World.bat`. It calls `C:\aww-run\scripts\start-artist-web-world.ps1`, finds the first available port starting at 3000, starts the Next app there, waits for both public profile `/` and admin `/admin` to return HTTP 200, and opens both browser tabs. If port 3000 is busy, it automatically tries 3001, 3002, and so on until it finds a free port.
+
+P0 Release Cockpit MVP pass completed locally:
+- Design handoff saved as `docs/CTO_Developer_Handoff_Echo_Groove_Artist_Workspace.md`.
+- Functional addendum saved as `docs/IMPORTANT_FUNCTIONAL_ADDENDUM_P0_SCOPE.md`.
+- Admin cockpit now has Overview, Audio, Artwork, Website, Promo, Schedule, Analytics, and Media Library sections.
+- Audio/cover upload supports drag/drop and file picker with local validation and status UI.
+- Local store/API now supports four social platforms: Instagram, TikTok, Facebook, and YouTube Shorts.
+- Readiness now checks audio, cover, title, release date, website preview, promo assets, captions, and social drafts.
+- Generate Promo Campaign creates 7 deterministic local SVG assets: Instagram Reel, TikTok, YouTube Shorts, Facebook Reel, Story, Square Feed, and Thumbnail.
+- Caption/trend MVP uses curated local trend tags, Safe/Balanced/Aggressive modes, platform copy, hashtags, and selected/rejected tag explanations.
+- Promo Studio shows platform cards with preview, status, caption, hashtags, copy action, download action, and manual fallback state.
+- Schedule view creates local scheduled drafts only; no real provider publish was implemented.
+- Analytics view tracks local workflow events.
+- Media Library groups uploaded media, generated assets, and captions by release.
+- Icons were added as inline outline SVG components without adding dependencies.
+- Custom glass-styled datepicker replaced the native date input without adding dependencies.
+
+Admin visual refinement pass completed:
+- Sidebar spacing was normalized so brand, release rows, action button, and status share the same left/right rail.
+- Sidebar structure now uses an internal grid rhythm with calmer padding, tighter vertical spacing, and integrated nav/button styling.
+- Sidebar background was reduced to a quieter velvet gradient so it no longer reads as a detached dark slab.
+- Ambient violet/magenta glow was softened, blurred further, reduced in opacity, and shifted away from the left/sidebar edge into the lower center-right/main content field.
+- Current Purposeful Minimalism / Dark Liquid Glass language was preserved; no behavior, dependency, provider, upload, auth, or publish logic was changed.
+
+Critical correction pass completed:
+- Audio upload dropzone was changed from a wrapper `<label>` pattern to a dedicated drop surface with a separate accessible file-picker control.
+- Drag enter/over/leave/drop now prevent default browser handling, stop event bubbling, set copy drop effect, and keep a visible `.dragging` state while a file is over the dropzone.
+- Client-side validation now shows human-readable errors for invalid audio/cover file types before upload.
+- Valid audio upload was verified with real multipart `.wav` payload against the local Next app, and UI/readiness state was verified in the admin cockpit.
+- File picker fallback was verified with headless Chrome using `setInputFiles`.
+- Invalid file type was verified both in the UI and via API response as `Use an MP3 or WAV audio file.`
+- Sidebar now uses a compact top-aligned flex stack at 280px width, with release nav, New release button, and status grouped near the top.
+- Release title clipping was softened with a two-line clamp inside sidebar release rows.
+- Horizontal overflow was removed on desktop and mobile checks.
+- Ambient glow was moved lower center-right and reduced in intensity/opacity.
+
+P0 upload confirmation and Overview state-sync correction completed:
+- Human review found that upload technically attached files, but success states were too generic and did not clearly guide the next step.
+- Overview now has a `Release Assets` status section showing audio, cover, title, release date, promo assets, captions, and social drafts with Ready/Missing state and filenames where available.
+- Overview one-sentence status is now contextual: no audio, audio-only, audio+cover, promo-ready, captions-ready, social-ready, and ready-for-launch states use different copy.
+- Primary CTA is now contextual and no longer falls back to generic `Continue setup`: `Upload audio`, `Upload cover-art`, `Generate Promo Campaign`, `Generate Captions`, `Create Social Drafts`, or `Review & Launch`.
+- Audio upload success now shows `Audio attached`, uploaded filename, MIME/size, Ready badge, and the next action.
+- Cover upload success now shows `Cover-art attached`, uploaded filename, thumbnail, MIME/size, Ready badge, and the next action.
+- The right-side panel is now a contextual Next Action/confirmation panel instead of a generic `Ready` dead end.
+- Sidebar micro-status now reflects the current step, including Audio missing, Audio uploaded, Cover uploaded, Campaign ready, Captions ready, and Ready for launch.
+
+P0 Launch Assistant / guided release wizard improvement completed:
+- Overview now acts as a guided home base with one-sentence status, Release Readiness Score, Required Assets, Recommended Enhancements, and Next Best Action.
+- Launch Assistant stepper guides the flow through audio upload, cover-art upload, release details confirmation, Perfect Promo checklist, promo generation, campaign review, and manual/provider fallback.
+- Required basics and recommended enhancements are separated clearly in the Perfect Promo Campaign panel.
+- Next Best Action priority now follows the requested order: upload audio, upload cover-art, confirm temporary/generated title, complete release details, generate promo, generate captions/social drafts, review Promo Studio, then review/launch.
+- Generated/test-like titles such as `Ux Flow Audio 178...`, `test`, `debug`, `codex`, `smoke`, `temp`, `draft`, and long numeric IDs are blocked as temporary public titles until the user confirms the final track title.
+- Promo Studio continues to use manual fallback only; no real social posting/provider behavior was changed.
+
+Audio Library / Website Placement product-model correction completed:
+- Imported the full Codex reporoot MD package into `docs/codex-reporoot-md-docs-v2`.
+- Added first-class `AudioAsset`, `AudioTrack`, `WebsitePlacement`, and `PublicVinylItem` domain types while preserving existing Release/Promo behavior.
+- Added soft data normalization so legacy release-bound audio files appear as Audio Library tracks without deleting or moving files.
+- Audio upload from the Audio tab now creates an Audio Library item only; it does not create a Release and does not publish publicly.
+- The old release upload endpoint now routes audio uploads into the Audio Library instead of attaching audio directly to a release.
+- Audio Library UI now includes Upload Audio, All Audio, Recently Uploaded, Used in Releases, Published to Site, Archived, preview/player, edit metadata, Publish to artist site, Create release, Add to existing release, and Archive actions.
+- Generated/test-like titles are blocked before public site publishing or release creation.
+- Publish to artist site creates a `WebsitePlacement`; unpublish hides it.
+- The public artist homepage now renders public WebsitePlacements as vinyl/player cards instead of exposing draft/library-only releases.
+- Create release from AudioTrack is explicit and keeps the AudioTrack in the library.
+- Release pages created from AudioTrack resolve the selected AudioTrack audio source for playback.
 
 ## Current Blocker
-Dependency installation is currently blocked by npm install not completing within the bounded window while fetching/extracting packages through a fresh local cache.
+No dependency/build blocker is active for `C:\aww-run`.
 
-Previous blocker, now resolved by lockfile removal/regeneration attempt:
+Commit is currently blocked because Git user identity is not configured. Do not invent `user.name` or `user.email`.
+
+Exact commit error from `git commit -m "Adopt clean C working tree"`:
 ```text
-npm error Invalid Version:
-npm error A complete log of this run can be found in: C:\Users\knutn\AppData\Local\npm-cache\_logs\2026-06-13T12_23_18_717Z-debug-0.log
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'knutn@EchoGroove_HD.(none)')
 ```
-
-Relevant npm debug log excerpt:
-```text
-43 silly placeDep ROOT next@16.2.9 KEEP for: apps/web want: latest
-44 verbose stack TypeError: Invalid Version:
-44 verbose stack     at new SemVer (...\semver\classes\semver.js:40:13)
-44 verbose stack     at Node.canDedupe (...\@npmcli\arborist\lib\node.js:1137:32)
-45 error Invalid Version:
-```
-
-Previous blocker from global-cache install:
-```text
-warn tar TAR_ENTRY_ERROR ENOENT: no such file or directory, lstat 'F:\prosjekter(MAIN)\Artist_Web_World\node_modules\next\dist'
-cwd: 'F:/prosjekter(MAIN)/Artist_Web_World/node_modules/next'
-tarCode: 'TAR_ENTRY_ERROR'
-verbose exit 1
-```
-
-Current filesystem state:
-- package-lock.json: missing
-- root node_modules: exists but partial
-- node_modules/next/package.json: missing
-- .npm-cache: exists and is now ignored by Git
-
-Latest local-cache install log ended in package fetch progress, not a clean npm completion:
-```text
-npm install --cache .npm-cache --prefer-online --no-audit --no-fund --foreground-scripts --loglevel=notice
-timed out after 5 minutes
-latest local log showed registry fetches including typescript, @next/swc-win32-x64-msvc, @swc/helpers, and caniuse-lite
-```
-
-Previous known Next-internal errors are not yet rechecked after cleanup because npm install did not complete:
-- Module not found: Can't resolve './utils/route-regex'
-- Module not found: Can't resolve './websocket'
-- npm run build reproduced the issue as 188 Turbopack module-not-found errors.
-
-The previous error appeared inside Next internals, not app source imports.
 
 ## Repo Health
-- Git initialized: yes.
-- Current branch: master.
-- Current commit hash: f78eaf9.
-- Working tree clean: no; .gitignore is modified, package-lock.json is deleted, status/status_bundle.txt is modified, .npm-cache exists ignored, and node_modules is partially recreated but ignored.
-- Rollback safety: present through baseline commit d71a8b3 and status checkpoint f78eaf9.
-- Git status: repository initialized with rollback commits.
-- Package/workspace structure: root workspace with apps/* and packages/*; observed workspaces are apps/web, apps/worker, and packages/domain.
-- Dependency risk after repair attempt: high; npm install currently fails to complete within bounded time and no valid lockfile/dependency tree exists.
-- Duplication risk: previous root/app Next duplication was removed with dependency cleanup, but reinstall failed, so no valid installed dependency tree exists.
-- Ownership/boundary risk: admin UI contains workflow logic; provider/rendering packages are placeholders; runtime storage is local files instead of Prisma/Postgres; auth is not implemented.
+- Git initialized: yes
+- Current branch: master
+- Remote: `original-f-archive` points to `F:\prosjekter(MAIN)\Artist_Web_World`; no `origin` remote points to the old F: repo
+- Canonical working tree: C:\aww-run
+- Archive/fallback tree: F:\prosjekter(MAIN)\Artist_Web_World
+- Rollback safety: present through existing Git history
+- Working tree clean: no, safe staged/unstaged work exists from visual implementation and canonicalization
+- `.gitignore` ignores dependency/build/local artifacts including `node_modules/`, `.next/`, `apps/web/.next/`, `.tools/`, `.npm-cache/`, `*.log`, generated diagnostics, uploads, generated media, and local app data
 
 ## Dependency State
-- Node version: v24.15.0
-- npm version: 11.12.1
-- Next version: not currently valid after cleanup; npm install begins fetching/extracting next@16.2.9 but leaves node_modules/next incomplete
-- React version: not currently installed after cleanup; previous observed version was 19.2.7
-- React DOM version: not currently installed after cleanup; previous observed version was 19.2.7
-- TypeScript version: not currently installed after cleanup; previous observed version was 6.0.3
-- Lockfile state: package-lock.json is currently deleted so npm can regenerate it, but npm install has not completed and no new lockfile exists
-- node_modules state: root node_modules exists but is partial; apps/web/node_modules missing; apps/web/.next missing
-- Invalid apps/web Next copy remains: no, it was removed; however root node_modules/next is now incomplete after failed extraction
-- Suspected dependency corruption/version mismatch: lockfile `Invalid Version` blocker appears resolved; active blocker is install completion/extraction/fetch reliability on Windows/npm 11/Node 24
-
-## Available Scripts
-- dev: npm --workspace apps/web run dev
-- worker:dev: npm --workspace apps/worker run dev
-- build: npm --workspace apps/web run build
-- lint: npm --workspace apps/web run lint
-- typecheck: npm --workspace apps/web run typecheck && npm --workspace @aww/domain run typecheck
-- test: tsx tests/domain.test.ts
-- db:seed: tsx scripts/seed.ts
+- Node used: v22.22.3 from `F:\prosjekter(MAIN)\Artist_Web_World\.tools\node22`
+- npm used: 10.9.8
+- package-lock.json in C:\aww-run: exists
+- node_modules/next/package.json in C:\aww-run: exists
+- Next: 16.2.9
+- React: 19.2.7
+- React DOM: 19.2.7
+- TypeScript: 6.0.3
+- Dependency versions changed: no
+- Invalid workspace Next state: no
 
 ## Verification State
-| Command | Status | Evidence | Blocking? |
-|---|---|---|---|
-| git checkpoint | pass | Commit f78eaf9 created before metadata repair. | no |
-| package metadata inspection | pass | Found malformed lockfile metadata: empty `apps/web/node_modules/next` entry and root `node_modules/next` marked extraneous. | no |
-| process check | pass | No obvious old project npm/next process found before install. | no |
-| dependency artifact cleanup | pass | Removed partial node_modules and workspace node_modules; uploads/data were absent and untouched. | no |
-| npm cache verify | pass | Global npm cache verified successfully. | no |
-| local cache setup | pass | `.npm-cache/` added to `.gitignore` and used for install attempt. | no |
-| npm install | fail | Fresh-cache install timed out after 5 minutes; package-lock remains missing and node_modules/next/package.json is missing. | yes |
-| npm run typecheck | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
-| npm run lint | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
-| npm test | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit passed. | unknown |
-| npm run build | not_run | Not run in this pass because Gate 2 failed before dependencies were reinstalled. Previous audit failed on Next-internal module-not-found. | yes |
-| npm run dev / smoke test | not_run | Not run because Gate 2 failed. | unknown |
-
-## Error Diagnosis
-1. Most likely cause: npm install fetch/extraction does not complete within bounded runtime on this Windows/npm 11/Node 24 environment
-   - evidence_for: after malformed lockfile deletion, `Invalid Version` is gone; fresh-cache install progressed through registry fetches but did not complete within 5 minutes and left partial node_modules without package-lock.
-   - evidence_against: no final npm error was emitted in the bounded run; network speed or package size may be the main factor rather than a deterministic metadata error.
-   - next_diagnostic_action: run a longer bounded install with verbose logging or use a more stable Node/npm toolchain/package-manager strategy; stop if no progress appears in logs.
-
-2. Resolved previous cause: malformed package-lock/workspace metadata triggering npm arborist `Invalid Version:`
-   - evidence_for: old lockfile contained empty `apps/web/node_modules/next` and extraneous root Next; deleting package-lock.json moved npm past `Invalid Version`.
-   - evidence_against: no new valid lockfile exists yet, so metadata repair is incomplete.
-   - next_diagnostic_action: regenerate a valid package-lock.json after resolving extraction failure.
-
-3. Still possible: Next package extraction/cache issue
-   - evidence_for: prior global-cache install hit `TAR_ENTRY_ERROR ENOENT ... node_modules\next\dist`.
-   - evidence_against: latest local-cache attempt timed out during fetch progress rather than showing the same tar error.
-   - next_diagnostic_action: after cleaning partial node_modules, retry with extended timeout and inspect logs for repeated tar errors.
-
-## Product Implementation Status
-| Module | Status | Evidence / Notes |
+| Command | Status | Evidence |
 |---|---|---|
-| Artist Website Engine | implemented_unverified | Home, release, smartlink routes exist; blocked by build failure. |
-| Release Cockpit | partial | Admin route and cockpit UI exist; no auth protection observed. |
-| Media Upload | partial | Upload API writes local files; no S3/signed URL flow. |
-| Audio Player | implemented_unverified | Client audio player and analytics event exist; not browser-verified. |
-| Promo Engine | partial | Generates SVG promo assets and ZIP; no video rendering/Remotion/FFmpeg worker. |
-| Caption/Trend Assistant | partial | Deterministic caption generation exists; no trend intelligence/provider data. |
-| Social Manual Fallback | partial | Manual mark-posted flow exists; provider readiness absent. |
-| Provider Adapters | not_started | Provider packages are placeholders. |
-| Analytics | partial | Local event tracking and simple metrics exist; no dashboard-grade reporting or PostHog/provider sync. |
-| Worker/Jobs | placeholder | Worker logs queue names only. |
-| Auth/Security | not_started | Admin route and APIs appear unprotected. |
-| QA/Test Coverage | partial | Domain tests pass; no integration/E2E tests observed. |
-
-## Repo Map
-- package.json: root workspace scripts and dev dependencies.
-- package-lock.json: npm lockfile; currently part of suspected dependency mismatch.
-- pnpm-workspace.yaml: workspace hint exists, but npm is the active observed package manager.
-- .env.example: DB/auth/storage/queue/provider template.
-- README.md: local setup and app overview.
-- Start Artist Web World.bat: Windows launcher; runs npm install, worker, web, and opens browser.
-- apps/web: Next.js web/admin app.
-- apps/web/app: public, admin, and API routes.
-- apps/web/components: AdminCockpit, AudioPlayer, SmartlinkActions.
-- apps/web/lib/store.ts: local JSON/file persistence and workflow helpers.
-- apps/web/public/generated: generated public assets.
-- apps/web/public/uploads: uploaded media/user data.
-- apps/web/.next: generated Next cache.
-- apps/web/node_modules: generated dependency folder; currently contains invalid Next state.
-- apps/worker: local worker placeholder.
-- packages/domain: shared domain model and business helpers.
-- packages/config, packages/providers, packages/rendering, packages/types: placeholder future packages.
-- prisma: target production Prisma schema.
-- scripts: utility scripts, including seed.ts.
-- tests: domain test coverage.
-- docs: product, technical, QA, delivery, ops, handoff documentation.
-- status/status_bundle.txt: this single operational truth file.
+| Node activation | pass | `node v22.22.3`, `npm 10.9.8`. |
+| npm ls next | pass | Reports `next@16.2.9` under apps/web; no invalid state. |
+| npm ls react react-dom | pass | Reports React and React DOM `19.2.7`; no invalid state. |
+| npm ls typescript | pass | Reports TypeScript `6.0.3`; no invalid state. |
+| npm run typecheck | pass | Web and @aww/domain TypeScript checks passed. |
+| npm run lint | pass | Lint script passed. |
+| npm test | pass | Domain tests passed. |
+| npm run build | pass | Next build completed successfully. |
+| C:\aww-run dev smoke `/` | pass | `http://127.0.0.1:3001/` returned HTTP 200, length 24430. |
+| C:\aww-run dev smoke `/admin` | pass | `http://127.0.0.1:3001/admin` returned HTTP 200, length 23387. |
+| localhost:3000 check | blocked_for_canonical_smoke | Port 3000 returned HTTP 200 but was owned by another process from `F:\EchoGroove\webside`, so it was not counted as `C:\aww-run` verification. |
+| Dev server cleanup | pass | `C:\aww-run` dev processes on port 3001 were stopped after smoke test. |
+| launcher syntax/start smoke | pass | `scripts/start-artist-web-world.ps1 -NoBrowser -NoWorker -StopAfterSmoke` started the app, verified `/` and `/admin`, and stopped the test server. |
+| launcher port fallback | pass | With port 3000 deliberately occupied, the launcher selected port 3001 and verified both `http://localhost:3001/` and `http://localhost:3001/admin`. |
+| launcher local Node helper | pass | Ignored local helper `C:\aww-run\.tools\use-node22.ps1` and `C:\aww-run\.tools\node22` were added so the launcher uses Node v22.22.3/npm 10.9.8 from C:\aww-run instead of depending on the old F: repo. |
+| P0 npm ls next | pass | Reports `next@16.2.9` under apps/web; no invalid state. |
+| P0 npm ls react react-dom | pass | Reports React and React DOM `19.2.7`; no invalid state. |
+| P0 npm ls typescript | pass | Reports TypeScript `6.0.3`; no invalid state. |
+| P0 npm run typecheck | pass | Web and @aww/domain TypeScript checks passed. |
+| P0 npm run lint | pass | Lint script passed. |
+| P0 npm test | pass | Domain tests passed after readiness fixture update. |
+| P0 npm run build | pass | Next build completed successfully. |
+| P0 HTTP smoke `/` | pass | `http://127.0.0.1:3001/` returned HTTP 200, length 25536. |
+| P0 HTTP smoke `/admin` | pass | `http://127.0.0.1:3001/admin` returned HTTP 200, length 31557. |
+| P0 API flow smoke | pass | Local flow uploaded audio and cover, generated 7 promo assets, generated 4 caption sets, created 4 social drafts, scheduled 4 drafts, and recorded local events. |
+| P0 browser initial smoke | pass | Admin showed cockpit, tabs, primary CTA, and no desktop overflow. |
+| P0 browser tab smoke | pass | Promo, Schedule, Media Library, and Analytics sections rendered expected content/actions with no desktop overflow. |
+| P0 browser mobile smoke | pass | 390px admin viewport showed Launch OS, tabs, overview, and no horizontal overflow. |
+| P0 dev cleanup | pass | C:\aww-run dev processes were stopped after verification. |
+| admin refinement build | pass | `npm run build` passed after sidebar/glow refinement. |
+| admin refinement HTTP smoke `/admin` | pass | `http://127.0.0.1:3001/admin` returned HTTP 200, length 43001. |
+| admin refinement browser desktop | pass | Sidebar brand/release/action rails aligned at x=25, desktop overflow 0, primary glow left position 691.2px, no left-origin glow. |
+| admin refinement browser mobile | pass | 390px admin viewport showed Launch OS and overview with overflow 0. |
+| admin refinement dev cleanup | pass | C:\aww-run dev processes were stopped after refinement verification. |
+| correction npm ls next | pass | Reports `next@16.2.9` under apps/web; no invalid state. |
+| correction npm ls react react-dom | pass | Reports React and React DOM `19.2.7`; no invalid state. |
+| correction npm ls typescript | pass | Reports TypeScript `6.0.3`; no invalid state. |
+| correction npm run typecheck | pass | Web and @aww/domain TypeScript checks passed. |
+| correction npm run lint | pass | Lint script passed. |
+| correction npm test | pass | Domain tests passed. |
+| correction npm run build | pass | Next build completed successfully. |
+| correction HTTP smoke `/` | pass | `http://127.0.0.1:3000/` returned HTTP 200 from C:\aww-run, length 26713. |
+| correction HTTP smoke `/admin` | pass | `http://127.0.0.1:3000/admin` returned HTTP 200 from C:\aww-run, length 44910. |
+| correction API upload valid WAV | pass | Real multipart `.wav` upload returned HTTP 200 and created an audio media asset under `/uploads/...codex-test-audio.wav`. |
+| correction API upload invalid file | pass | Invalid `.txt` upload returned HTTP 400 with `Use an MP3 or WAV audio file.` |
+| correction browser audio panel | pass | Admin Audio panel showed separate dropzone/file-picker UI and uploaded audio filename after refresh. |
+| correction browser readiness | pass | Overview updated to `50% ready`; readiness checklist showed `Audio uploaded` as ready after audio upload. |
+| correction browser drag-over | pass | Headless Chrome test dispatched a real `File` payload dragenter/dragover and verified `.dropzone.dragging` was active. |
+| correction browser drag-drop upload | pass | Headless Chrome drop with `.wav` File payload uploaded and showed `codex-drag-audio.wav` in the UI. |
+| correction browser file picker fallback | pass | Headless Chrome `setInputFiles` uploaded `codex-picker-audio.wav` and showed it in the UI. |
+| correction browser invalid file UI | pass | File input with invalid `.pdf` showed `Use an MP3 or WAV audio file.` in the UI. |
+| correction browser overflow desktop | pass | Desktop document/body horizontal overflow measured 0. |
+| correction browser overflow mobile | pass | 390px document/body horizontal overflow measured 0. |
+| UX sync npm run typecheck | pass | Web and @aww/domain TypeScript checks passed after contextual CTA/Overview changes. |
+| UX sync npm run lint | pass | Lint script passed. |
+| UX sync npm test | pass | Domain tests passed. |
+| UX sync npm run build | pass | Next build completed successfully. |
+| UX sync browser audio upload | pass | New release with no assets uploaded `.wav` via file picker; UI showed `Audio attached`, filename, Ready badge, and `Upload cover-art next`. |
+| UX sync Overview after audio | pass | Overview showed `Audio uploaded`, uploaded audio filename, `Audio is ready. Add cover-art next.`, updated readiness score/checklist, and no generic `Continue setup` dead end. |
+| UX sync browser cover upload | pass | Cover `.png` uploaded via file picker; UI showed `Cover-art attached`, thumbnail/filename, Ready badge, and `Generate Promo Campaign`. |
+| UX sync Overview after cover | pass | Overview showed `Cover uploaded`, cover filename, `Audio and cover-art are ready. Generate the promo campaign next.`, readiness score `63`, and primary CTA `Generate Promo Campaign`. |
+| UX sync Generate Promo Campaign | pass | Browser clicked `Generate Promo Campaign`; Promo Studio showed assets rendered, captions generated, and social drafts ready. |
+| UX sync Overview after promo | pass | Overview showed promo assets generated, captions generated, and social drafts ready. |
+| UX sync overflow | pass | Browser flow measured desktop document/body horizontal overflow as 0. |
+| Launch Assistant npm run typecheck | pass | Web and @aww/domain TypeScript checks passed after guided wizard changes. |
+| Launch Assistant npm run lint | pass | Lint script passed. |
+| Launch Assistant npm test | pass | Domain tests passed. |
+| Launch Assistant npm run build | pass | Next build completed successfully. |
+| Launch Assistant `/admin` browser smoke | pass | Admin rendered Launch Assistant, Perfect Promo Campaign, Required, Recommended, and measured desktop overflow 0. |
+| Launch Assistant guided browser flow | pass | New release flow verified empty Overview audio guidance, audio upload confirmation, cover-art next guidance, cover upload confirmation, generated title blocking, final title confirmation, release-details gate, Generate Promo Campaign, Promo Studio manual fallback, and Overview campaign-ready state. |
+| Launch Assistant overflow | pass | Guided browser flow measured desktop and 390px mobile document/body horizontal overflow as 0. |
+| Audio Library npm ls next | pass | Reports `next@16.2.9`; no invalid state. |
+| Audio Library npm ls react react-dom | pass | Reports React and React DOM `19.2.7`; no invalid state. |
+| Audio Library npm ls typescript | pass | Reports TypeScript `6.0.3`; no invalid state. |
+| Audio Library npm run typecheck | pass | Web and @aww/domain TypeScript checks passed after Audio Library model changes. |
+| Audio Library npm run lint | pass | Lint script passed. |
+| Audio Library npm test | pass | Domain tests passed, including title-hygiene and public vinyl item checks. |
+| Audio Library npm run build | pass | Next build completed successfully with `/api/audio`, `/api/audio/[id]`, `/api/audio/[id]/publish`, and `/api/audio/[id]/release` routes. |
+| In-app Browser Audio tab smoke | pass | `/admin` Audio tab showed Audio Library and upload-without-release copy. |
+| In-app Browser Audio actions | pass | Audio Library showed Publish to artist site, Create release, Add to existing release, Archive, and temporary-title gate copy. |
+| Browser audio upload to library | pass | Uploaded `.wav`; UI showed the filename in Audio Library and temporary-title warning. |
+| No auto release creation | pass | Release count did not change after Audio Library upload; new AudioTrack was created. |
+| Title confirmation gate | pass | Generated title was unconfirmed before metadata save; final human title `Library Signal Flow` confirmed successfully. |
+| Publish to artist site | pass | Publishing created a public WebsitePlacement for the AudioTrack. |
+| Frontend vinyl/player binding | pass | Public homepage showed `Library Signal Flow`, `Published directly from Audio Library`, and a playable track button. |
+| Unpublish hides track | pass | After unpublish, the public homepage no longer showed `Library Signal Flow`. |
+| Create release from audio | pass | Explicit Create release created a Release referencing the selected AudioTrack; the AudioTrack remained in Audio Library. |
+| Invalid audio upload | pass | `/api/audio` rejected `.txt` upload with HTTP 400 and `Use an MP3 or WAV audio file.` |
+| Audio Library overflow | pass | Browser flow measured desktop and 390px mobile document/body horizontal overflow as 0. |
 
 ## Last Action Taken
-This run checked for old project npm/next processes, cleaned partial dependency artifacts, verified npm cache, added `.npm-cache/` to `.gitignore`, and attempted `npm install` with a fresh local cache and no audit/fund. The install did not complete within the 5 minute gate window; package-lock.json is still missing and node_modules/next/package.json is missing. No product source behavior, auth/security behavior, feature scope, uploads, or app data were changed.
+Completed all 10 planned phases for the Codex reporoot MD package vertical slice. Audio upload is now independent from Release creation, Audio Library is a first-class admin surface, WebsitePlacement drives public vinyl/player rendering, title hygiene gates generated/test-like names, publish/unpublish to artist site works without real social/provider posting, and Create release from AudioTrack is explicit. Full dependency sanity, typecheck, lint, tests, build, in-app browser smoke, upload/publish/unpublish/create-release browser flow, invalid upload check, and desktop/mobile overflow verification passed.
 
 ## Files Changed In This Run
-- modified: status/status_bundle.txt
-- modified: .gitignore, adding `.npm-cache/`
-- package-lock.json remains deleted for regeneration, but npm install failed before a new lockfile was created
-- node_modules partially recreated by failed npm install and remains ignored
-- .npm-cache created by install attempt and remains ignored
-- package.json files changed: no
-- PostCSS config changed: no
+- added: C:\aww-run\docs\codex-reporoot-md-docs-v2\*.md
+- modified: C:\aww-run\packages\domain\src\index.ts
+- modified: C:\aww-run\apps\web\lib\store.ts
+- added: C:\aww-run\apps\web\app\api\audio\route.ts
+- added: C:\aww-run\apps\web\app\api\audio\[id]\route.ts
+- added: C:\aww-run\apps\web\app\api\audio\[id]\publish\route.ts
+- added: C:\aww-run\apps\web\app\api\audio\[id]\release\route.ts
+- modified: C:\aww-run\apps\web\app\api\analytics\route.ts
+- modified: C:\aww-run\apps\web\app\api\releases\[id]\upload\route.ts
+- modified: C:\aww-run\apps\web\app\page.tsx
+- modified: C:\aww-run\apps\web\app\releases\[slug]\page.tsx
+- modified: C:\aww-run\apps\web\components\AdminCockpit.tsx
+- modified: C:\aww-run\apps\web\components\AudioPlayer.tsx
+- modified: C:\aww-run\apps\web\app\globals.css
+- modified: C:\aww-run\tests\domain.test.ts
+- modified: C:\aww-run\status\status_bundle.txt
+- checked/restored after build auto-change: C:\aww-run\apps\web\next-env.d.ts
+- generated/ignored during Audio Library browser verification: release/audio/placement state in C:\aww-run\apps\web\data\data.json
+- generated/ignored during Audio Library browser verification: audio upload test assets in C:\aww-run\apps\web\public\uploads
+- existing safe staged/unstaged work from earlier P0/canonicalization passes remains present
+- not changed: dependency versions, auth, real provider publishing, real social posting, production storage/provider credentials
 
 ## Recommended Next Action
-Perform a narrow environment/package-manager replan for dependency installation: clean partial node_modules, then run a longer bounded npm install or use a stable Node/npm strategy to regenerate package-lock without changing app source behavior.
+Use `C:\aww-run\Start Artist Web World.bat` to launch the app locally and perform human review of the new Audio Library → Publish to artist site → Frontend vinyl/player → Unpublish → Create release from audio flow. Then configure Git identity for `C:\aww-run` and commit the staged safe work. After review, plan production hardening for auth, object storage, render workers, provider OAuth, and deployment.
 
 ## Fallback Action
-Restore package-lock.json from commit f78eaf9 or reset to rollback baseline if the environment/package-manager replan requires broader changes than dependency installation repair.
-
-## Stop Path Signal
-Codex must stop and return control to human/ChatGPT if repair requires deleting folders, changing dependency versions, rewriting lockfiles, modifying user data under apps/web/data or apps/web/public/uploads, or changing auth/security behavior before rollback safety exists.
+If `C:\aww-run` cannot be used, restore from Git or manual backup and return control with exact command/error output. Do not resume install/build/dev work from the old F: folder unless explicitly instructed.
 
 ## Execution Contract For Next Codex Run
-- next_action_type: code_patch
-- next_action_target: dependency installation environment/package-manager strategy
-- next_action_instruction: clean partial node_modules, choose a stable bounded install strategy for npm/Node on Windows, regenerate package-lock.json via install, and do not change app source behavior.
-- success_condition_for_next_action: npm install completes, package-lock.json exists, node_modules/next/package.json exists, and npm ls next / npm ls react react-dom do not show invalid workspace Next state.
-- verification_for_next_action: npm install, npm ls next, npm ls react react-dom, npm ls typescript, then npm run typecheck, npm run lint, npm test, npm run build if dependency repair passes.
+- next_action_type: human_review_commit
+- next_action_target: Audio Library / WebsitePlacement vertical slice in canonical C:\aww-run working tree
+- next_action_instruction: review the Audio Library upload model, publish/unpublish to artist site, frontend vinyl/player binding, create-release-from-audio flow, and existing Launch Assistant flow; configure Git identity and commit safe staged work. Do not change dependency versions, auth, real provider publishing, production storage, or social provider logic without a new explicit task.
+- success_condition_for_next_action: human reviewer accepts the Audio Library / WebsitePlacement flow and Git commit succeeds with configured identity.
+- verification_for_next_action: run Start Artist Web World.bat or npm dev, review `/admin` Audio Library upload, metadata/title confirmation, publish to artist site, frontend player, unpublish, create release from audio, add to existing release, archive, no auto-release creation, and no horizontal overflow; preserve full checks if additional code changes are made.
 
 ## Closure Readiness
-- can_claim_success: false
-- blocked_by: npm install timeout/incomplete dependency tree; package-lock.json missing; node_modules/next incomplete; build/dev verification not rerun
-- verification_required_before_success: npm run typecheck, npm run lint, npm test, npm run build, npm run dev reaching a usable localhost page
+- can_claim_success: true for working-tree migration to `C:\aww-run`
+- can_claim_success: true for app buildable/viewable from `C:\aww-run`
+- can_claim_success: true for critical correction pass covering audio drag/drop upload, file-picker fallback, invalid-file UI error, sidebar grouping, ambient glow placement, and no horizontal overflow
+- can_claim_success: true for P0 UX/function correction covering upload confirmation, contextual next action, Overview state sync, readiness score/checklist update, and Generate Promo Campaign browser flow
+- can_claim_success: true for P0 Launch Assistant guided release wizard covering Overview guided home base, required/recommended promo checklist, temporary/generated title blocking, contextual CTA priority, Promo Studio manual fallback, full command verification, and browser flow verification
+- can_claim_success: true for Audio Library upload model correction, publish-to-site flow, frontend vinyl/player binding, unpublish, explicit create-release-from-audio, title hygiene gate, and browser-level verification
+- can_claim_success: false for full product completion
+- blocked_by: full product completion still requires human review and production hardening for auth, object storage, render workers, provider OAuth/social publishing, deployment, monitoring, and backups
+- verification_required_before_product_success: human review, then production decisions for auth/provider/video-rendering/storage/deployment and final full verification
+
+---
+
+## Human Review Started
+Timestamp: 2026-06-16 17:30:08 +02:00
+
+### Purpose
+Human review started for the current Artist Web World admin/product flow.
+
+### Review Scope
+The following must be checked manually in the browser:
+
+1. Admin opens correctly.
+2. Audio upload shows clear confirmation.
+3. Cover-art upload shows clear confirmation.
+4. Audio upload gives a natural next step.
+5. Cover-art upload gives a natural next step.
+6. Overview clearly shows audio status.
+7. Overview clearly shows cover-art status.
+8. Overview clearly shows readiness/checklist state.
+9. Primary CTA changes based on what is missing or ready.
+10. Right-side panel is useful and contextual, not a generic dead-end "Ready".
+11. Sidebar is visually aligned.
+12. New release button is not pushed too far down.
+13. Active release title is readable.
+14. No horizontal scrollbar on desktop.
+15. No horizontal scrollbar on mobile.
+16. Audio Library upload does not automatically create a release.
+17. Publish to artist site creates public vinyl/player item.
+18. Unpublish hides the public item.
+19. Create release from audio is explicit.
+20. No accidental social posting or public website publishing beyond local/manual intended actions.
+
+### Result
+Human review is in progress.
+
+
+---
+
+## Launch Recovery Started
+Timestamp: 2026-06-16 17:47:00 +02:00
+
+### Reason
+Human review could not continue because the page did not open.
+
+### Single-Document Rule
+All relevant launch diagnostics, URLs, errors, process information, and next actions must be written into this status_bundle.txt file. The user should not need to manage separate log files.
+
+
+---
+
+## Launch Recovery Started
+Timestamp: 2026-06-16 17:52:59 +02:00
+
+### Reason
+Human review could not continue because the page did not open.
+
+### Single-Document Rule
+All relevant launch diagnostics, URLs, errors, process information, and next actions must be written into this status_bundle.txt file. The user should not need to manage separate log files.
+

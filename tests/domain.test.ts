@@ -3,9 +3,12 @@ import {
   calculateReadiness,
   campaignRecommendation,
   generateCaptionSet,
+  looksLikeTemporaryTitle,
   type AnalyticsEvent,
+  type AudioTrack,
   type MediaAsset,
   type PromoAsset,
+  type PublicVinylItem,
   type Release,
   type SocialPost,
 } from "@aww/domain";
@@ -20,6 +23,7 @@ const release: Release = {
   description: "A focused electronic release.",
   genre: "electronic",
   mood: "night drive",
+  smartlinkUrl: "/s/signal-bloom",
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 };
@@ -29,25 +33,36 @@ const media: MediaAsset[] = [
   { id: "audio", releaseId: release.id, kind: "audio", filename: "audio.mp3", url: "/audio.mp3", mimeType: "audio/mpeg", size: 1, createdAt: release.createdAt },
 ];
 
-const promos: PromoAsset[] = ["9:16", "1:1", "story"].map((format) => ({
+const promos: PromoAsset[] = [
+  ["instagram", "9:16", 1080, 1920],
+  ["tiktok", "9:16", 1080, 1920],
+  ["youtube", "9:16", 1080, 1920],
+  ["facebook", "9:16", 1080, 1920],
+  ["story", "9:16", 1080, 1920],
+  ["square", "1:1", 1200, 1200],
+  ["thumbnail", "thumbnail", 1280, 720],
+].map(([platform, format, width, height]) => ({
   id: `promo_${format}`,
   releaseId: release.id,
+  platform: platform as PromoAsset["platform"],
   format: format as PromoAsset["format"],
+  width: width as number,
+  height: height as number,
   title: `${format} promo`,
   url: "/promo.svg",
   status: "completed",
   createdAt: release.createdAt,
 }));
 
-const captions = ["instagram", "tiktok", "youtube"].map((platform) => ({
+const captions = ["instagram", "tiktok", "facebook", "youtube"].map((platform) => ({
   id: `cap_${platform}`,
   releaseId: release.id,
   approved: true,
   createdAt: release.createdAt,
-  ...generateCaptionSet(release, platform as "instagram" | "tiktok" | "youtube", "balanced"),
+  ...generateCaptionSet(release, platform as "instagram" | "tiktok" | "facebook" | "youtube", "balanced"),
 }));
 
-const posts: SocialPost[] = ["instagram", "tiktok", "youtube"].map((platform) => ({
+const posts: SocialPost[] = ["instagram", "tiktok", "facebook", "youtube"].map((platform) => ({
   id: `post_${platform}`,
   releaseId: release.id,
   platform: platform as SocialPost["platform"],
@@ -72,5 +87,34 @@ const events: AnalyticsEvent[] = [
   { id: "e5", releaseId: release.id, type: "audio_play", label: "play", createdAt: release.createdAt },
 ];
 assert.match(campaignRecommendation(events, [{ ...posts[0], status: "posted" }]), /Audio preview/);
+
+assert.equal(looksLikeTemporaryTitle("Ux Flow Audio 1781467878838"), true);
+assert.equal(looksLikeTemporaryTitle("Final Wizard Signal"), false);
+
+const track: AudioTrack = {
+  id: "track_test",
+  artistId: release.artistId,
+  audioAssetId: "aud_test",
+  suggestedTitle: "Codex Test Audio 123456",
+  titleConfirmed: false,
+  versionType: "master",
+  status: "metadata_needed",
+  createdAt: release.createdAt,
+  updatedAt: release.createdAt,
+};
+assert.equal(track.status, "metadata_needed");
+
+const vinyl: PublicVinylItem = {
+  id: "place_test",
+  sourceType: "audio_track",
+  sourceId: track.id,
+  title: "Final Signal",
+  artistName: "Echo Groove",
+  audioUrl: "/uploads/final-signal.wav",
+  ctaText: "Listen Now",
+  status: "listen_now",
+  placement: "latest_tracks",
+};
+assert.equal(vinyl.sourceType, "audio_track");
 
 console.log("Domain tests passed");

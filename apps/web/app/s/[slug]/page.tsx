@@ -13,21 +13,28 @@ export default async function SmartlinkPage({ params }: { params: Promise<{ slug
 
   return (
     <main className="shell">
-      <section className="section container" style={{ maxWidth: 620 }}>
+      <section className="section container" style={{ maxWidth: 680 }}>
         <Link className="brand" href="/">
           <span className="brand-mark" />
           <span>{artist.name}</span>
         </Link>
-        <div className="panel grid" style={{ marginTop: 32 }}>
-          {cover ? <img className="media-preview" src={cover.url} alt={`${release.title} cover`} /> : null}
-          <p className="eyebrow">Smartlink</p>
-          <h1 style={{ fontSize: "clamp(2.4rem, 7vw, 4.5rem)" }}>{release.title}</h1>
-          <p>{release.description}</p>
+        <div className="panel stack" style={{ marginTop: 28 }}>
+          {cover ? <img className="cover-art" src={cover.url} alt={`${release.title} cover`} /> : <div className="cover-art" />}
+          <div>
+            <p className="eyebrow">Smartlink</p>
+            <h1 style={{ fontSize: "clamp(2.5rem, 8vw, 5rem)" }}>{release.title}</h1>
+            <p>{release.description}</p>
+          </div>
           <SmartlinkActions releaseId={release.id} />
-          <Link className="button secondary" href={`/releases/${release.slug}`}>
-            <span aria-hidden="true">play</span>
-            Release page
-          </Link>
+          <div className="grid grid-2">
+            <Link className="button secondary" href={`/releases/${release.slug}`}>
+              Release page
+            </Link>
+            <Link className="button secondary" href="/">
+              Artist home
+            </Link>
+          </div>
+          <p className="kicker">Clicks are tracked locally so the cockpit can recommend the next campaign action.</p>
         </div>
       </section>
     </main>
