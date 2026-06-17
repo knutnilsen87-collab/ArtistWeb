@@ -1,0 +1,448 @@
+/* Tokens injected via inline style on .site */
+
+/* ── Site shell ──────────────────────────────── */
+
+.site {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at center, #151525 0%, var(--bg) 100%);
+  font-family: var(--font);
+  color: #fff;
+}
+
+/* ── Navbar ─────────────────────────────────── */
+
+.navbar {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 28px 40px;
+  flex-shrink: 0;
+  transition: border-bottom-color 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
+
+.navbarScrolled {
+  border-bottom-color: rgba(0, 212, 255, 0.15);
+  background: rgba(10, 10, 15, 0.6);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+}
+
+.navLinks {
+  display: flex;
+  gap: 48px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  letter-spacing: 4px;
+  font-size: 0.7rem;
+}
+
+.navLink {
+  color: #aaa;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.navLink:hover {
+  color: var(--cyan);
+}
+
+/* ── Hero ────────────────────────────────────── */
+
+.hero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroImage {
+  max-width: 500px;
+  width: min(500px, 80vw);
+  border-radius: 8px;
+  box-shadow: 0 0 80px rgba(0, 212, 255, 0.3);
+  display: block;
+  will-change: transform;
+  transition: box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.heroImageHovered {
+  box-shadow: 0 0 120px rgba(0, 212, 255, 0.5);
+}
+
+/* ── VinylCarousel ───────────────────────────── */
+
+.carousel {
+  flex-shrink: 0;
+  padding: 0 0 90px;
+}
+
+.carouselTrack {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px;
+  padding: 0 40px;
+}
+
+.vinylSnapItem {
+  flex: 0 0 auto;
+}
+
+.vinylItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.vinylContainer {
+  border-radius: 50%;
+  transition: box-shadow 0.3s ease;
+}
+
+.vinylDisc {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid #333;
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+  transition: border-color 0.3s ease;
+}
+
+.vinylDiscHovered {
+  border-color: var(--cyan);
+}
+
+.vinylDiscImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  pointer-events: none;
+}
+
+.vinylDiscCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.vinylLabel {
+  font-size: 0.6rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+  margin: 0;
+  transition: color 0.25s ease;
+}
+
+.vinylLabelActive {
+  color: var(--cyan);
+}
+
+/* ── StickyPlayer ────────────────────────────── */
+
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  background: rgba(0, 0, 0, 0.5);
+  border-top: 1px solid rgba(0, 212, 255, 0.2);
+}
+
+.playerProgress {
+  height: 2px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+}
+
+.playerProgressFill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+
+.playerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  gap: 24px;
+}
+
+.playerLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.playerArt {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.playerArtPlaceholder {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+}
+
+.playerTrackName {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.playerCenter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 40%;
+}
+
+.waveformCanvas {
+  width: 100%;
+  height: 32px;
+  cursor: crosshair;
+  display: block;
+}
+
+.playerControls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.controlButton {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  padding: 2px 4px;
+  transition: color 0.2s ease;
+}
+
+.controlButton:hover {
+  color: #fff;
+}
+
+.playButton {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  transition: box-shadow 0.25s ease;
+}
+
+.playButton:hover {
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.playerRight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.volumeSlider {
+  width: 72px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.expandButton {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: color 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+.expandButton:hover {
+  color: var(--cyan);
+}
+
+/* Theater */
+.theater {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(10, 10, 15, 0.95);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.theaterClose {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.6);
+  padding: 8px 16px;
+  font-family: var(--font);
+  font-size: 0.62rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theaterClose:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+
+.theaterArt {
+  width: min(380px, 80vw);
+  height: min(380px, 80vw);
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 0 80px var(--accent, #00d4ff);
+}
+
+.theaterArtPlaceholder {
+  width: min(380px, 80vw);
+  height: min(380px, 80vw);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.theaterTitle {
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  font-weight: 300;
+  letter-spacing: 4px;
+  text-align: center;
+  margin: 0;
+}
+
+.theaterArtist {
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0;
+}
+
+/* Float mode */
+.playerFloat {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  overflow: visible;
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+}
+
+.playerFloatImg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 0 20px var(--accent, #00d4ff);
+  animation: floatSpin 8s linear infinite;
+}
+
+.playerFloatPlaceholder {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(0, 212, 255, 0.15);
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--cyan);
+  box-shadow: 0 0 20px var(--accent, #00d4ff);
+}
+
+@keyframes floatSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Responsive ──────────────────────────────── */
+
+@media (max-width: 680px) {
+  .navLinks { gap: 20px; }
+  .navbar { padding: 20px; }
+  .heroImage { width: 85vw; }
+  .carouselTrack { gap: 20px; padding: 0 20px; }
+  .vinylDisc { width: 80px; height: 80px; }
+  .playerInner { padding: 16px 20px; }
+  .playerTrackName { max-width: 120px; }
+  .playerCenter { max-width: 35%; }
+  .volumeSlider { display: none; }
+}

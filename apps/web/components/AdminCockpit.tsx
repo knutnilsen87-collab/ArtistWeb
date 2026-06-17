@@ -16,6 +16,7 @@ import {
   type WebsitePlacement,
 } from "@aww/domain";
 import { type CSSProperties, useId, useMemo, useState, useTransition } from "react";
+import { AudioPlayer } from "./AudioPlayer";
 
 type Props = {
   initialData: AppData;
@@ -34,13 +35,17 @@ type IconName =
   | "copy"
   | "disc"
   | "download"
+  | "help"
   | "image"
+  | "lightbulb"
   | "library"
   | "lightning"
+  | "logout"
   | "plus"
   | "preview"
   | "publish"
   | "schedule"
+  | "settings"
   | "upload";
 
 const views: View[] = ["Overview", "Audio", "Artwork", "Website", "Promo", "Schedule", "Analytics", "Media Library"];
@@ -381,20 +386,52 @@ export function AdminCockpit({ initialData, activeReleaseId }: Props) {
         <p className="kicker" style={{ marginTop: 12 }}>
           Artist cockpit for {artist.name}.
         </p>
+        <p className="eyebrow sidebar-section-label">Releases</p>
         <div className="release-list">
-          {data.releases.map((item) => (
-            <button className={`nav-item ${item.id === release.id ? "active" : ""}`} key={item.id} onClick={() => setSelectedId(item.id)}>
-              <Icon name="disc" />
-              <span className="truncate">{item.title}</span>
-            </button>
-          ))}
+          {data.releases.map((item) => {
+            const isActive = item.id === release.id;
+            return (
+              <button className={`nav-item ${isActive ? "active" : ""}`} key={item.id} onClick={() => setSelectedId(item.id)}>
+                <span className={`release-dot ${isActive ? "release-dot-active" : ""}`} aria-hidden="true" />
+                <span className="truncate">{item.title}</span>
+              </button>
+            );
+          })}
         </div>
         <div className="section stack">
           <button className="button" onClick={() => run(createDraft)}>
             <Icon name="plus" />
             New release
           </button>
-          <span className="badge">{sidebarStatus}</span>
+          <span className="badge sidebar-autosave">
+            <span className="status-dot status-dot-success" aria-hidden="true" />
+            {sidebarStatus}
+          </span>
+        </div>
+        <div className="sidebar-footer">
+          <span className="sidebar-avatar" aria-hidden="true">
+            {artist.name
+              .split(" ")
+              .map((part) => part[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase()}
+          </span>
+          <div className="sidebar-footer-meta truncate">
+            <strong className="truncate">{artist.name}</strong>
+            <span className="kicker truncate">Artist</span>
+          </div>
+          <div className="sidebar-footer-actions">
+            <button className="icon-button" type="button" aria-label="Settings">
+              <Icon name="settings" />
+            </button>
+            <button className="icon-button" type="button" aria-label="Help">
+              <Icon name="help" />
+            </button>
+            <button className="icon-button" type="button" aria-label="Log out">
+              <Icon name="logout" />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -437,46 +474,45 @@ export function AdminCockpit({ initialData, activeReleaseId }: Props) {
 
         <section className="dashboard-grid">
           {activeView === "Overview" ? (
-            <>
-              <div className="panel glass-panel stack">
-                <p className="eyebrow">One-sentence status</p>
-                <h2>{statusCopy.heading}</h2>
-                <p>{statusCopy.body}</p>
-                <button className="button" onClick={() => handleNextAction()} disabled={campaignState === "working"}>
-                  <Icon name="lightning" />
-                  {nextAction.label}
-                </button>
+            <div className="overview-grid">
+              <div className="overview-main">
+                {titleNeedsConfirmation ? <TitleConfirmationCard release={release} onSave={(formData) => run(() => saveRelease(formData))} /> : null}
+                <div className="overview-top-row">
+                  <div className="panel glass-panel stack">
+                    <p className="eyebrow">One-sentence status</p>
+                    <h2 className="status-headline">
+                      <span className="status-pulse-dot" aria-hidden="true" />
+                      {statusCopy.heading}
+                    </h2>
+                    <p>{statusCopy.body}</p>
+                    <button className="button button-cta" onClick={() => handleNextAction()} disabled={campaignState === "working"}>
+                      <Icon name="lightning" />
+                      {nextAction.label}
+                    </button>
+                  </div>
+                  <ReadinessPanel readiness={readiness} />
+                  <ReleaseChecklistCard items={readiness.items} />
+                </div>
+                <ReleaseMediaPanel
+                  audio={audio}
+                  cover={cover}
+                  release={release}
+                  onReplaceAudio={() => setActiveView("Audio")}
+                  onReplaceCover={() => setActiveView("Artwork")}
+                />
+                <ReleaseForm release={release} onSave={(formData) => run(() => saveRelease(formData))} powerMode={powerMode} artistName={artist.name} />
               </div>
-              <ReadinessPanel readiness={readiness} />
-              <Stat icon="analytics" label="Local Signals" value={`${bundle.events.length}`} note={`${smartlinkClicks} clicks, ${audioPlays} plays`} />
-              <LaunchAssistant
-                release={release}
-                artistName={artist.name}
-                audio={audio}
-                cover={cover}
-                promos={bundle.promos}
-                captions={bundle.captions}
-                social={bundle.social}
-                readinessScore={readiness.score}
-                nextAction={nextAction}
-                onNextAction={handleNextAction}
-                onSave={(formData) => run(() => saveRelease(formData))}
-              />
-              <ReleaseAssetsPanel release={release} artistName={artist.name} audio={audio} cover={cover} promos={bundle.promos} captions={bundle.captions} social={bundle.social} />
-              <PromoChecklist release={release} audio={audio} cover={cover} artistName={artist.name} promos={bundle.promos} captions={bundle.captions} social={bundle.social} />
-              {titleNeedsConfirmation ? <TitleConfirmationCard release={release} onSave={(formData) => run(() => saveRelease(formData))} /> : null}
-              <ReleaseForm release={release} onSave={(formData) => run(() => saveRelease(formData))} powerMode={powerMode} />
-              <div className="panel glass-panel stack">
-                <p className="eyebrow">Next best action</p>
-                <h2>{nextAction.label}</h2>
-                <p className="kicker">{requiredDetailsReady ? "Required basics are ready for the next launch step." : "Complete required basics before campaign generation."}</p>
-                <button className="button" onClick={() => handleNextAction()} disabled={campaignState === "working"}>
-                  <Icon name="lightning" />
-                  {nextAction.label}
-                </button>
-                <ReadinessList items={readiness.items} />
-              </div>
-            </>
+              <aside className="overview-side">
+                <NextBestActionPanel
+                  audio={audio}
+                  cover={cover}
+                  nextAction={nextAction}
+                  onAction={() => handleNextAction()}
+                  busy={campaignState === "working"}
+                />
+                <QuickTipCard audio={audio} cover={cover} onNavigate={setActiveView} />
+              </aside>
+            </div>
           ) : null}
 
           {activeView === "Audio" ? (
@@ -851,12 +887,12 @@ function StatusPill({ label, value, ready }: { label: string; value: number; rea
   );
 }
 
-function ReleaseForm({ release, powerMode, onSave }: { release: Release; powerMode: boolean; onSave: (formData: FormData) => void }) {
+function ReleaseForm({ release, powerMode, artistName, onSave }: { release: Release; powerMode: boolean; artistName: string; onSave: (formData: FormData) => void }) {
   return (
-    <form className="panel glass-panel stack wide-2" action={onSave}>
+    <form className="panel glass-panel stack release-details-panel" action={onSave}>
       <div className="split">
         <div>
-          <p className="eyebrow">Release Draft</p>
+          <p className="eyebrow">Release Details</p>
           <h2>Essentials</h2>
         </div>
         <button className="button" type="submit">
@@ -864,13 +900,19 @@ function ReleaseForm({ release, powerMode, onSave }: { release: Release; powerMo
           Save
         </button>
       </div>
-      <div className="field">
-        <label>Title</label>
-        <input name="title" defaultValue={release.title} />
-      </div>
-      <div className="grid grid-3">
+      <div className="release-details-row">
         <div className="field">
-          <label>Release Date</label>
+          <label>
+            Title
+            <Icon name="check" />
+          </label>
+          <input name="title" defaultValue={release.title} />
+        </div>
+        <div className="field">
+          <label>
+            Release Date
+            <Icon name="calendar" />
+          </label>
           <DatePicker name="releaseDate" defaultValue={release.releaseDate} />
         </div>
         <div className="field">
@@ -881,9 +923,16 @@ function ReleaseForm({ release, powerMode, onSave }: { release: Release; powerMo
           <label>Mood</label>
           <input name="mood" defaultValue={release.mood || "premium club focus"} />
         </div>
+        <div className="field">
+          <label>Artist</label>
+          <input value={artistName} readOnly />
+        </div>
       </div>
       <div className="field">
-        <label>Story</label>
+        <label>
+          Story (optional)
+          <Icon name="check" />
+        </label>
         <textarea name="description" defaultValue={release.description} />
       </div>
       {powerMode ? (
@@ -900,6 +949,11 @@ function ReleaseForm({ release, powerMode, onSave }: { release: Release; powerMo
 }
 
 function ReadinessPanel({ readiness }: { readiness: { score: number; nextAction: string; items: ReadinessItem[] } }) {
+  const remaining = readiness.items.filter((item) => !item.complete).length;
+  const progressNote =
+    remaining === 0
+      ? "Everything required is ready."
+      : `You're making great progress. ${remaining} step${remaining === 1 ? "" : "s"} left to launch.`;
   return (
     <div className="panel glass-panel stack">
       <div className="split">
@@ -914,220 +968,199 @@ function ReadinessPanel({ readiness }: { readiness: { score: number; nextAction:
       <div className="progress">
         <span style={{ width: `${readiness.score}%` }} />
       </div>
-      <p className="kicker">{readiness.nextAction}</p>
+      <p className="kicker">{progressNote}</p>
+      <a className="readiness-link" href="#release-checklist">
+        View checklist →
+      </a>
     </div>
   );
 }
 
-function LaunchAssistant({
-  release,
-  artistName,
-  audio,
-  cover,
-  promos,
-  captions,
-  social,
-  readinessScore,
-  nextAction,
-  onNextAction,
-  onSave,
-}: {
-  release: Release;
-  artistName: string;
-  audio?: MediaAsset;
-  cover?: MediaAsset;
-  promos: PromoAsset[];
-  captions: AppData["captionSets"];
-  social: SocialPost[];
-  readinessScore: number;
-  nextAction: NextAction;
-  onNextAction: (action: NextAction) => void;
-  onSave: (formData: FormData) => void;
-}) {
-  const steps = getLaunchSteps(release, artistName, audio, cover, promos, captions, social);
-  const current = steps.find((step) => !step.complete) || steps[steps.length - 1];
-
+function ReleaseChecklistCard({ items }: { items: ReadinessItem[] }) {
+  const completed = items.filter((item) => item.complete).length;
   return (
-    <div className="panel glass-panel stack wide-2 launch-assistant">
-      <div className="split">
-        <div>
-          <p className="eyebrow">Launch Assistant</p>
-          <h2>{current.title}</h2>
-        </div>
-        <span className="chip green">{readinessScore}% ready</span>
-      </div>
-      <p>{current.guidance}</p>
-      <div className="assistant-stepper" aria-label="Guided release steps">
-        {steps.map((step, index) => (
-          <div className={`assistant-step ${step.complete ? "done" : step.id === current.id ? "current" : ""}`} key={step.id}>
-            <span>{step.complete ? "ok" : index + 1}</span>
-            <div>
-              <strong>{step.label}</strong>
-              <p className="kicker">{step.purpose}</p>
-            </div>
+    <div className="panel glass-panel stack" id="release-checklist">
+      <p className="eyebrow">Release checklist</p>
+      <div className="checklist">
+        {items.map((item) => (
+          <div className="checklist-row" key={item.key}>
+            <span className={`check-dot ${item.complete ? "done" : ""}`} aria-hidden="true">
+              {item.complete ? <Icon name="check" /> : null}
+            </span>
+            <span className={item.complete ? "" : "kicker"}>{item.label}</span>
           </div>
         ))}
       </div>
-      <div className="assistant-focus">
-        <div>
-          <p className="eyebrow">Where you are</p>
-          <strong>{current.label}</strong>
-          <p className="kicker">{current.why}</p>
-        </div>
-        <button className="button" onClick={() => onNextAction(nextAction)}>
-          <Icon name="lightning" />
-          {nextAction.label}
-        </button>
-      </div>
-      {looksLikeTemporaryTitle(release.title) ? <TitleInlineForm release={release} onSave={onSave} /> : null}
+      <p className="kicker checklist-footer">
+        {completed} / {items.length} complete
+      </p>
     </div>
   );
 }
 
-function TitleInlineForm({ release, onSave }: { release: Release; onSave: (formData: FormData) => void }) {
+function NextBestActionPanel({
+  audio,
+  cover,
+  nextAction,
+  onAction,
+  busy,
+}: {
+  audio?: MediaAsset;
+  cover?: MediaAsset;
+  nextAction: NextAction;
+  onAction: () => void;
+  busy: boolean;
+}) {
+  const ready = Boolean(audio && cover);
+  const headline = !audio ? "Audio needed" : !cover ? "Audio ready!" : "Looking good!";
+  const body = !audio
+    ? "Upload your master file to attach it to this release and unlock readiness tracking."
+    : !cover
+      ? "Your master file is attached to this release and will be used for preview, waveform and promo generation."
+      : "Audio and cover-art are both attached. Keep moving through the launch checklist.";
+
   return (
-    <form className="title-confirm-inline" action={onSave}>
-      <div>
-        <p className="eyebrow">Confirm title</p>
-        <strong>This looks like a temporary title.</strong>
-        <p className="kicker">Suggested title: {release.title}. Set the final public track title before generating promo assets.</p>
-      </div>
-      <input name="title" defaultValue="" placeholder="Final track title" required />
-      <input name="releaseDate" type="hidden" value={release.releaseDate || ""} />
-      <input name="genre" type="hidden" value={release.genre || ""} />
-      <input name="mood" type="hidden" value={release.mood || ""} />
-      <input name="description" type="hidden" value={release.description || ""} />
-      <button className="button secondary" type="submit">
+    <div className="panel glass-panel stack next-action-panel">
+      <p className="eyebrow">Next best action</p>
+      <span className={`next-action-icon ${ready || audio ? "next-action-icon-ready" : ""}`} aria-hidden="true">
         <Icon name="check" />
-        Confirm final track title
+      </span>
+      <h2>{headline}</h2>
+      <p>{body}</p>
+      {audio ? (
+        <div className="next-action-file-row">
+          <Icon name="disc" />
+          <div className="truncate">
+            <strong className="truncate">{audio.filename}</strong>
+            <p className="kicker">
+              {(audio.mimeType.split("/")[1] || "audio").toUpperCase()} • {formatBytes(audio.size)}
+            </p>
+          </div>
+          <span className="chip green">Ready</span>
+        </div>
+      ) : null}
+      <p className="eyebrow next-action-whats-next">What's next?</p>
+      <p className="kicker">
+        {!audio ? "Upload audio to get started." : !cover ? "Upload cover-art to complete your release foundation." : "Generate or review your promo campaign next."}
+      </p>
+      <button className="button button-cta" type="button" onClick={onAction} disabled={busy}>
+        <Icon name={!audio || !cover ? "upload" : "lightning"} />
+        {nextAction.label}
       </button>
-    </form>
+    </div>
   );
 }
 
-function ReleaseAssetsPanel({
-  release,
-  artistName,
+function QuickTipCard({
   audio,
   cover,
-  promos,
-  captions,
-  social,
+  onNavigate,
 }: {
-  release: Release;
-  artistName: string;
   audio?: MediaAsset;
   cover?: MediaAsset;
-  promos: PromoAsset[];
-  captions: AppData["captionSets"];
-  social: SocialPost[];
+  onNavigate: (view: View) => void;
 }) {
-  const titleConfirmed = Boolean(release.title && !looksLikeTemporaryTitle(release.title));
-  const rows = [
-    { label: "Audio uploaded", detail: audio?.filename || "Upload the master audio file.", complete: Boolean(audio), icon: "disc" as IconName },
-    { label: "Cover uploaded", detail: cover?.filename || "Upload cover art.", complete: Boolean(cover), icon: "image" as IconName, preview: cover?.url },
-    { label: "Title confirmed", detail: titleConfirmed ? release.title : "Confirm the final public track title.", complete: titleConfirmed, icon: "check" as IconName },
-    { label: "Artist name", detail: artistName || "Set artist name.", complete: Boolean(artistName), icon: "publish" as IconName },
-    { label: "Release date set", detail: release.releaseDate || "Choose the release date.", complete: Boolean(release.releaseDate), icon: "calendar" as IconName },
-    { label: "Genre and mood", detail: release.genre && release.mood ? `${release.genre} / ${release.mood}` : "Set genre and mood for captions and targeting.", complete: Boolean(release.genre && release.mood), icon: "captions" as IconName },
-    { label: "Promo assets generated", detail: promos.length >= 7 ? `${promos.length} assets ready` : "Promo assets not generated.", complete: promos.length >= 7, icon: "lightning" as IconName },
-    { label: "Captions generated", detail: captions.length >= 4 ? `${captions.length} caption sets ready` : "Captions not generated.", complete: captions.length >= 4, icon: "captions" as IconName },
-    { label: "Social drafts ready", detail: social.length >= 4 ? `${social.length} drafts ready` : "Social drafts not created.", complete: social.length >= 4, icon: "schedule" as IconName },
-  ];
+  const tip = !audio
+    ? { text: "MP3 or WAV both work. A clean master makes for a better waveform and promo videos.", target: "Audio" as View }
+    : !cover
+      ? { text: "Good cover-art makes a huge difference. Square format (3000x3000px) works best for all platforms.", target: "Artwork" as View }
+      : { text: "Review your promo campaign before you launch so every platform gets the right caption and crop.", target: "Promo" as View };
 
+  return (
+    <div className="panel glass-panel stack quick-tip-card">
+      <p className="eyebrow">
+        <Icon name="lightbulb" />
+        Quick tip
+      </p>
+      <p>{tip.text}</p>
+      <button className="quick-tip-link" type="button" onClick={() => onNavigate(tip.target)}>
+        View {tip.target.toLowerCase()} guide ↗
+      </button>
+    </div>
+  );
+}
+
+function ReleaseMediaPanel({
+  audio,
+  cover,
+  release,
+  onReplaceAudio,
+  onReplaceCover,
+}: {
+  audio?: MediaAsset;
+  cover?: MediaAsset;
+  release: Release;
+  onReplaceAudio: () => void;
+  onReplaceCover: () => void;
+}) {
+  const bothReady = Boolean(audio && cover);
   return (
     <div className="panel glass-panel stack">
       <p className="eyebrow">Release Assets</p>
-      <h2>Attached files and launch materials</h2>
-      <div className="asset-status-list">
-        {rows.map((row) => (
-          <div className={`asset-status ${row.complete ? "ready" : ""}`} key={row.label}>
-            <span className={`check-dot ${row.complete ? "done" : ""}`}>{row.complete ? "ok" : "!"}</span>
-            <div>
-              <strong>
-                <Icon name={row.icon} />
-                {row.label}
-              </strong>
-              <p className="kicker">{row.detail}</p>
-              {row.preview ? <img className="asset-thumb" src={row.preview} alt="Cover thumbnail" /> : null}
-            </div>
-            <span className={row.complete ? "chip green" : "chip magenta"}>{row.complete ? "Ready" : "Missing"}</span>
+      <div className="release-media-grid">
+        <div className="release-media-column">
+          <div className="split">
+            <p className="eyebrow">Audio file</p>
+            {audio ? <span className="chip green">Ready</span> : <span className="chip magenta">Missing</span>}
           </div>
-        ))}
+          {audio ? (
+            <>
+              <strong className="truncate">{audio.filename}</strong>
+              <p className="kicker">
+                {(audio.mimeType.split("/")[1] || "audio").toUpperCase()} • {formatBytes(audio.size)}
+              </p>
+              <AudioPlayer src={audio.url} releaseId={release.id} title={audio.filename} compact />
+              <div className="toolbar">
+                <button className="button secondary" type="button" onClick={onReplaceAudio}>
+                  Replace audio
+                </button>
+              </div>
+            </>
+          ) : (
+            <button className="button secondary" type="button" onClick={onReplaceAudio}>
+              <Icon name="upload" />
+              Upload audio
+            </button>
+          )}
+        </div>
+        <div className="release-media-column">
+          <div className="split">
+            <p className="eyebrow">Cover art</p>
+            {cover ? <span className="chip green">Ready</span> : <span className="chip magenta">Missing</span>}
+          </div>
+          {cover ? (
+            <>
+              <img className="cover-art release-cover-preview" src={cover.url} alt="Cover art" />
+              <strong className="truncate">{cover.filename}</strong>
+              <p className="kicker">
+                {(cover.mimeType.split("/")[1] || "image").toUpperCase()} • {formatBytes(cover.size)}
+              </p>
+              <div className="toolbar">
+                <a className="button secondary" href={cover.url} target="_blank" rel="noreferrer">
+                  View full size ↗
+                </a>
+                <button className="button secondary" type="button" onClick={onReplaceCover}>
+                  Replace cover
+                </button>
+              </div>
+            </>
+          ) : (
+            <button className="button secondary" type="button" onClick={onReplaceCover}>
+              <Icon name="upload" />
+              Upload cover-art
+            </button>
+          )}
+        </div>
       </div>
-    </div>
-  );
-}
-
-function PromoChecklist({
-  release,
-  audio,
-  cover,
-  artistName,
-  promos,
-  captions,
-  social,
-}: {
-  release: Release;
-  audio?: MediaAsset;
-  cover?: MediaAsset;
-  artistName: string;
-  promos: PromoAsset[];
-  captions: AppData["captionSets"];
-  social: SocialPost[];
-}) {
-  const required = [
-    { label: "Audio file", detail: "MP3 or WAV for player, waveform and promo videos.", complete: Boolean(audio) },
-    { label: "Cover-art", detail: "PNG, JPG or WEBP for website, thumbnails and social previews.", complete: Boolean(cover) },
-    { label: "Track title", detail: looksLikeTemporaryTitle(release.title) ? "Confirm the final public title." : release.title, complete: Boolean(release.title && !looksLikeTemporaryTitle(release.title)) },
-    { label: "Artist name", detail: artistName || "Required for public pages and captions.", complete: Boolean(artistName) },
-    { label: "Release date", detail: release.releaseDate || "Required for launch timing.", complete: Boolean(release.releaseDate) },
-    { label: "Genre/mood", detail: release.genre && release.mood ? `${release.genre} / ${release.mood}` : "Required for captions, hashtags and audience direction.", complete: Boolean(release.genre && release.mood) },
-  ];
-  const recommended = [
-    { label: "Artist logo", complete: false, detail: "Improves branded layouts." },
-    { label: "1-3 press/artist images", complete: false, detail: "Useful for stronger social variants." },
-    { label: "Hook or lyric line", complete: hasHookLine(release.description), detail: "Gives captions a memorable anchor." },
-    { label: "Release story", complete: Boolean(release.description?.trim()), detail: "Adds context for website and captions." },
-    { label: "Streaming links", complete: Boolean(release.smartlinkUrl), detail: "Supports smartlink and manual fallback." },
-    { label: "Vertical visual", complete: promos.some((asset) => asset.format === "9:16"), detail: "Available after promo generation." },
-  ];
-
-  return (
-    <div className="panel glass-panel stack wide-2">
-      <p className="eyebrow">Perfect Promo Campaign</p>
-      <h2>Required basics and recommended enhancements</h2>
-      <p>This will create platform-ready promo assets, captions, hashtags, social drafts and schedule suggestions.</p>
-      <div className="promo-check-grid">
-        <ChecklistGroup title="Required" items={required} />
-        <ChecklistGroup title="Recommended" items={recommended} />
-      </div>
-      {promos.length >= 7 || captions.length >= 4 || social.length >= 4 ? (
-        <div className="manual-fallback-note">
-          <Icon name="download" />
+      {bothReady ? (
+        <div className="success-banner">
+          <Icon name="check" />
           <div>
-            <strong>Your campaign is ready for manual fallback.</strong>
-            <p className="kicker">Connect social accounts to publish directly later, or download assets and use Copy Caption / Copy Hashtags now.</p>
+            <strong>Great work! You have the essential assets in place.</strong>
+            <p className="kicker">Next step: generate your promo campaign to create platform-ready content.</p>
           </div>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function ChecklistGroup({ title, items }: { title: string; items: Array<{ label: string; detail: string; complete: boolean }> }) {
-  return (
-    <div className="checklist">
-      <p className="eyebrow">{title}</p>
-      {items.map((item) => (
-        <div className="check-item" key={item.label}>
-          <span className={`check-dot ${item.complete ? "done" : ""}`}>{item.complete ? "ok" : "!"}</span>
-          <div>
-            <strong>{item.label}</strong>
-            <p className="kicker">{item.detail}</p>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -1750,68 +1783,11 @@ function formatBytes(value: number) {
   return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function getLaunchSteps(release: Release, artistName: string, audio: MediaAsset | undefined, cover: MediaAsset | undefined, promos: PromoAsset[], captions: AppData["captionSets"], social: SocialPost[]) {
-  const titleReady = Boolean(release.title && !looksLikeTemporaryTitle(release.title));
-  const detailsReady = Boolean(titleReady && artistName && release.releaseDate && release.genre && release.mood);
-  return [
-    {
-      id: "audio",
-      label: "Upload audio",
-      title: audio ? "Audio attached. Your master file is ready." : "Start by uploading the track.",
-      guidance: audio ? "The track is ready for player preview, waveform and promo videos." : "Start by uploading the track you want to release. We'll use this for the player, waveform and promo videos.",
-      purpose: "Required MP3 or WAV",
-      why: "Audio is the foundation for preview, player and campaign generation.",
-      complete: Boolean(audio),
-    },
-    {
-      id: "cover",
-      label: "Upload cover-art",
-      title: cover ? "Cover-art attached. Your visual foundation is ready." : "Add the release visual foundation.",
-      guidance: cover ? "Cover-art is ready for website preview, thumbnails and social cards." : "Upload square artwork. 3000x3000px or higher is ideal, and it should still work in small social previews.",
-      purpose: "Required PNG, JPG or WEBP",
-      why: "Cover-art drives the website, smartlink, thumbnails, promo cards and social videos.",
-      complete: Boolean(cover),
-    },
-    {
-      id: "details",
-      label: "Confirm release details",
-      title: detailsReady ? "Release details are confirmed." : "Confirm final release details.",
-      guidance: detailsReady ? "Title, artist, date, genre and mood are ready for public output." : "Confirm the final track title, artist name, release date, genre and mood before generating campaign material.",
-      purpose: "Required metadata",
-      why: "These details are reused across website, smartlink, captions, promo assets and social drafts.",
-      complete: detailsReady,
-    },
-    {
-      id: "promo",
-      label: "Generate promo campaign",
-      title: promos.length >= 7 ? "Promo assets generated." : "Generate the campaign package.",
-      guidance: promos.length >= 7 ? "Platform-ready campaign visuals are available." : "Create Instagram Reel, TikTok, YouTube Shorts, Facebook Reel, Story, Square Feed, Thumbnail, captions, hashtags, drafts and schedule suggestions.",
-      purpose: "Required for campaign package",
-      why: "Generation turns release inputs into platform-ready launch material.",
-      complete: promos.length >= 7,
-    },
-    {
-      id: "review",
-      label: "Review and launch",
-      title: captions.length >= 4 && social.length >= 4 ? "Campaign is ready for manual fallback." : "Review generated campaign.",
-      guidance: captions.length >= 4 && social.length >= 4 ? "Your posts are ready. Connect social accounts later, or download assets and post manually now." : "Review what was generated, copy captions and download assets for manual posting.",
-      purpose: "Manual fallback ready",
-      why: "Provider publishing is not connected yet, so assets and captions must be reviewed or posted manually.",
-      complete: captions.length >= 4 && social.length >= 4,
-    },
-  ];
-}
-
 function looksLikeTemporaryTitle(title: string) {
   const normalized = title.trim().toLowerCase();
   if (!normalized || normalized === "untitled release" || normalized === "new echo groove release") return true;
   if (/\b(test|debug|codex|ux flow|smoke|untitled|temp|draft)\b/.test(normalized)) return true;
   return /\b\d{6,}\b/.test(normalized);
-}
-
-function hasHookLine(value?: string) {
-  if (!value) return false;
-  return /hook|chorus|lyric|line|quote/i.test(value);
 }
 
 const monthLabel = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" });
@@ -1841,13 +1817,17 @@ function Icon({ name }: { name: IconName }) {
       {name === "copy" ? <><rect {...common} x="8" y="8" width="11" height="11" rx="2" /><path {...common} d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" /></> : null}
       {name === "disc" ? <><circle {...common} cx="12" cy="12" r="8" /><circle {...common} cx="12" cy="12" r="2" /></> : null}
       {name === "download" ? <><path {...common} d="M12 4v11" /><path {...common} d="M7 10l5 5 5-5" /><path {...common} d="M5 20h14" /></> : null}
+      {name === "help" ? <><circle {...common} cx="12" cy="12" r="8" /><path {...common} d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7v.3" /><path {...common} d="M12 17h.01" /></> : null}
       {name === "image" ? <><rect {...common} x="4" y="5" width="16" height="14" rx="3" /><path {...common} d="M8 14l2-2 3 3 2-2 3 3" /><circle {...common} cx="9" cy="9" r="1" /></> : null}
+      {name === "lightbulb" ? <><path {...common} d="M9 18h6" /><path {...common} d="M10 21h4" /><path {...common} d="M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.2v.5h6v-.5c0-.4.2-.9.6-1.2A6 6 0 0 0 12 3z" /></> : null}
       {name === "library" ? <><path {...common} d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path {...common} d="M8 4v16" /></> : null}
       {name === "lightning" ? <path {...common} d="M13 2L5 14h6l-1 8 9-13h-6l0-7z" /> : null}
+      {name === "logout" ? <><path {...common} d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" /><path {...common} d="M15 16l4-4-4-4" /><path {...common} d="M19 12H9" /></> : null}
       {name === "plus" ? <><path {...common} d="M12 5v14" /><path {...common} d="M5 12h14" /></> : null}
       {name === "preview" ? <><path {...common} d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" /><circle {...common} cx="12" cy="12" r="2.5" /></> : null}
       {name === "publish" ? <><path {...common} d="M12 19V5" /><path {...common} d="M6 11l6-6 6 6" /><path {...common} d="M5 19h14" /></> : null}
       {name === "schedule" ? <><circle {...common} cx="12" cy="12" r="8" /><path {...common} d="M12 8v5l3 2" /></> : null}
+      {name === "settings" ? <><circle {...common} cx="12" cy="12" r="3" /><path {...common} d="M19.4 13.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V19a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.6 1H20a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z" /></> : null}
       {name === "upload" ? <><path {...common} d="M12 15V4" /><path {...common} d="M7 9l5-5 5 5" /><path {...common} d="M5 20h14" /></> : null}
     </svg>
   );
